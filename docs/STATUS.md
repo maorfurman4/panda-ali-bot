@@ -254,3 +254,18 @@ A probe of 38 unusual messages found 4 issues. All fixed:
 - **Speed:** the broader (fallback) search now starts in parallel with the first search. Only its AI check waits. This saves ~2 s whenever the fallback is needed, at no AI cost. Stage timings measured: understanding ~1.2 s, AliExpress ~2.2 s, relevance ~2 s.
 - eval:search after this round (judge gpt-5.4-mini): 95% right item, 77% every feature (was 94% / 75%). The eval's cost label was fixed: it had priced luna calls at mini rates.
 
+
+## 3k. Instagram daily carousel (2026-10-24, branch `feat/instagram-daily`, not merged)
+
+- **Flow:** `.github/workflows/instagram-daily.yml` runs daily at 16:00 UTC. `npm run ig:pick` picks 3–5 products for the day's theme (`THEMES` in `instagram.js`, one per day) and appends them with codes (101, 102, …) to `instagram/posts.json`. The workflow commits that to `main`, so Render redeploys. `npm run ig:publish` then waits until `/ig/<code>.jpg` is served and publishes a carousel through the Instagram API with Instagram Login (no Facebook Page needed).
+- **Bot:** in private chat, a code (`105`, `#105`, `קוד 105`) gets that product's card with its link. `/start ig` (the bio link, `https://t.me/panda_ali_deals_bot?start=ig`) shows the latest post. Codes stay valid for 30 posts.
+- **Slides:** 1080×1080 JPEG with the product photo, price, code and discount. Digits and ₪ only, so no Hebrew font is needed. Rendered by the server on request and cached in memory.
+- **Caption:** includes the affiliate disclosure. Instagram is public, unlike the Telegram cards.
+- **Preview:** `npm run ig:preview` writes the slides to `instagram/preview/` and prints the caption, with no publishing (verified live 2026-10-24: 5 products, theme "אביזרים לטלפון").
+- **To turn on:**
+  1. Instagram Business/Creator account.
+  2. Meta app with Instagram API with Instagram Login and the `instagram_business_basic` and `instagram_business_content_publish` scopes.
+  3. A long-lived token in the GitHub secret `IG_ACCESS_TOKEN`.
+  4. The repo variable `IG_ENABLED=true`.
+  5. The bio link above.
+- **Not verified live yet:** the publish call itself, whether `refresh_access_token` returns the same string, and whether the Render server has a font for the price text.

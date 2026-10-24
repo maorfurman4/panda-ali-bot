@@ -1,0 +1,47 @@
+# Daily Instagram carousel: pick today's products, commit instagram/posts.json (Render redeploys and starts serving
+# the slides and answering the codes), then publish. Off until the repo variable IG_ENABLED is "true".
+# A failure makes GitHub email the repo owner.
+name: Instagram daily post
+
+on:
+  schedule:
+    - cron: "0 16 * * *" # 18:00 Israel winter time, 19:00 summer time (GitHub may start it a few minutes late)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-daily
+  cancel-in-progress: false
+
+jobs:
+  post:
+    if: vars.IG_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run ig:pick
+        env:
+          ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
+          ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
+          ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}
+      - name: Commit the post
+        run: |
+          git config user.name "panda-instagram-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add instagram/posts.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: instagram post $(date -u +%F)"
+          git pull --rebase
+          git push
+      - run: npm run ig:publish
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          SERVER_URL: https://panda-ali-bot.onrender.com

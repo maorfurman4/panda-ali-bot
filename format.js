@@ -206,3 +206,5 @@ export const guideText = (name) => rtl(['🙂 כדי שאוכל לעזור בצ�
 export const SEARCH_ERROR = rtl(["😕 הייתה תקלה בחיבור לעלי אקספרס. נסו שוב בעוד דקה."]);
 export const LINK_ERROR = rtl(["😕 לא הצלחתי ליצור קישור כרגע. נסו שוב בעוד דקה."]);
 export const cooldownMessage = (seconds) => rtl([`⏳ רגע… אפשר לחפש שוב בעוד ${seconds} שניות.`]);
+export const IG_UNKNOWN_CODE = rtl(["🤔 לא מצאתי את הקוד הזה. אולי הפוסט ישן – הקודים תקפים לחודש.", "אפשר גם פשוט לכתוב לי מה אתם מחפשים 🙂"]);
+export const IG_POST_FOOTER = rtl(["💬 מחפשים משהו אחר? כתבו לי מה אתם צריכים"]);

@@ -6,6 +6,7 @@ import { findAliExpressUrl } from "./links.js";
 import { understandQuery, filterRelevant, nextAdvice, explainFit } from "./query.js";
 import { makeCollage } from "./collage.js";
 import { createModeration } from "./moderation.js";
+import { loadPosts, findItem } from "./instagram.js";
 import { stats as defaultStats } from "./stats.js";
 import { searchProducts as liveSearch } from "./aliexpress.js";
 import { createUnderstander } from "./query.js";
@@ -44,6 +45,8 @@ import {
   CLARIFY_EXPIRED,
   ADVICE_EXPIRED,
   ADVICE_EMPTY,
+  IG_UNKNOWN_CODE,
+  IG_POST_FOOTER,
 } from "./format.js";
 
 const GROUP_RESULTS = 4;
@@ -56,6 +59,7 @@ const MORE_PAGES = 2; // up to 2 more cards behind "🔄 עוד", from products 
 const MORE_TTL_MS = 10 * 60_000;
 const CARD_TTL_MS = 24 * 60 * 60_000; // votes are deduplicated for a day
 const CARDS_MAX = 500;
+const IG_CODE = /^\s*(?:קוד\s*)?#?\s*(\d{3,5})\s*$/; // "105", "#105", "קוד 105"
 const BIDI_MARKS = /[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g; // copied mobile text often starts with one
 // Also common typos: "חפשלי" (no space), "חפס לי" (ס for ש), "חפש לי, ...", "חפש לי🎧".
 const TRIGGER = /^\s*(?:ת?חפ[שס]|ת?מצא|חפשו|מצאו|חפשי|מצאי)\s*-?\s*לי(?![\u05D0-\u05EA])[\s:,]*([\s\S]*)$/;
@@ -165,6 +169,7 @@ export function createBot({
   typingEveryMs = 4000,
   now = Date.now,
   cooldownMs = 10_000,
+  igPosts = loadPosts(), // Instagram posts: their codes are answered in private chat
 }) {
   const bot = new Bot(token, botInfo ? { botInfo } : {});
   const moderation = createModeration({ now });
@@ -406,10 +411,25 @@ export function createBot({
     if (link) return reply(ctx, formatLinkReply(link, { demo: isMockMode() }));
   }
 
+  // Instagram: a code from a post gets that product's card; the bio link (/start ig) gets the latest post.
+  function showIgCode(ctx, code) {
+    const item = findItem(igPosts, code);
+    if (!item) return reply(ctx, IG_UNKNOWN_CODE);
+    stats.count("igCode");
+    return reply(ctx, formatCard([item], { query: `קוד ${code}` }).caption);
+  }
+  function showIgPost(ctx) {
+    const post = igPosts.at(-1);
+    if (!post) return reply(ctx, HELP);
+    stats.count("igPost");
+    return reply(ctx, formatCard(post.items, { query: `דילים של היום: ${post.theme}` }).caption + "\n\n" + IG_POST_FOOTER);
+  }
+
   // Private: full help. Group: one line + deep link, at most once per 10 minutes per chat (silent otherwise).
   bot.command(["start", "help"], (ctx) => {
     const deep = ctx.chat.type === "private" && ctx.match.match(/^q_([0-9a-z]+)_(\d)$/);
     if (deep) return continueInPrivate(ctx, deep[1], Number(deep[2]));
+    if (ctx.chat.type === "private" && ctx.match === "ig") return showIgPost(ctx); // the Instagram bio link
     if (ctx.chat.type === "private") return reply(ctx, HELP);
     const last = groupHelpAt.get(ctx.chat.id);
     if (last !== undefined && now() - last < HELP_COOLDOWN_MS) return;
@@ -503,6 +523,8 @@ export function createBot({
       const url = findAliExpressUrl(text);
       if (url) return runConvert(ctx, url);
     }
+    const code = isPrivate && text.match(IG_CODE)?.[1];
+    if (code) return showIgCode(ctx, code);
     const query = parseTrigger(text, username);
     if (query !== null) return runSearch(ctx, query);
     if (isPrivate) return runSearch(ctx, text);

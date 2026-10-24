@@ -8,7 +8,10 @@
     "eval:query": "node --env-file-if-exists=.env scripts/eval-query.js",
     "check:live": "node --env-file-if-exists=.env scripts/check-live.js",
     "eval:search": "node --env-file-if-exists=.env scripts/eval-search.js",
-    "eval:advice": "node --env-file-if-exists=.env scripts/eval-advice.js"
+    "eval:advice": "node --env-file-if-exists=.env scripts/eval-advice.js",
+    "ig:pick": "node --env-file-if-exists=.env scripts/ig-pick.js",
+    "ig:preview": "node --env-file-if-exists=.env scripts/ig-pick.js --preview",
+    "ig:publish": "node --env-file-if-exists=.env scripts/ig-publish.js"
   },
   "engines": {
     "node": ">=22"
