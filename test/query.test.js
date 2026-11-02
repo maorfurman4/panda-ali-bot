@@ -93,6 +93,12 @@ test("relevance: the other wordings reach the check as 'Also searched as'", asyn
   assert.match(api.requests[0].body.input[0].content, /^Request: "מטהר אוויר לרכב" \(car air purifier\)\nAlso searched as: car air freshener; car aromatherapy diffuser\n0\. /);
 });
 
+test("relevance: the judge reads the seller's English title when it was fetched, the Hebrew one otherwise", async () => {
+  const api = openai({ exact: [0], partial: [] });
+  await createRelevanceFilter({ fetch: api.fetch, env: ENV })({ he: "מכונת גילוח", en: "electric shaver" }, [{ product_title: "מסורת חשמלית", title_en: "Rotary Shaver for Men" }, { product_title: "מגב" }]);
+  assert.match(api.requests[0].body.input[0].content, /\n0\. Rotary Shaver for Men\n1\. מגב$/);
+});
+
 test("relevance with photos: one photo per product goes along, even without a color in the request", async () => {
   const api = openai({ exact: [0], partial: [] });
   await createRelevanceFilter({ fetch: api.fetch, env: ENV })({ he: "ברז למטבח", en: "kitchen faucet" }, [{ product_title: "Kitchen faucet", product_main_image_url: "https://ae01.alicdn.com/x.jpg" }], { photos: true });

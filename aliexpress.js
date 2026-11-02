@@ -55,17 +55,19 @@ export async function apiCall(method, params, { fetch = globalThis.fetch, env = 
 // deps.page / deps.sort ("relevance") / deps.category: other result lists for the same words (see pickProducts).
 // deps.minIls / deps.maxIls: optional shekel range, filtered by AliExpress itself (in agorot, on the sale price;
 // verified live 2026-10-24: 40 of 50 knife sets in 300–600 ₪ vs 0 without). The caller still post-filters exactly.
+const listOf = (result) => (Array.isArray(result.products) ? result.products : (result.products?.product ?? []));
+
 export async function searchProducts(query, deps = {}) {
   const env = deps.env ?? process.env;
   if (isMockMode(env)) return mockProducts(query);
-  const ask = () => apiCall(
+  const ask = (lang = "HE") => apiCall(
     "aliexpress.affiliate.product.query",
     {
       keywords: query,
       tracking_id: env.ALI_TRACKING_ID,
       ship_to_country: "IL",
       target_currency: "ILS",
-      target_language: "HE",
+      target_language: lang,
       ...(deps.sort === "relevance" ? {} : { sort: "LAST_VOLUME_DESC" }), // no sort param = AliExpress's own relevance order
       ...(deps.page > 1 ? { page_no: String(deps.page) } : {}),
       ...(deps.category ? { category_ids: String(deps.category) } : {}), // a main category: an extra list, never the only one
@@ -75,6 +77,9 @@ export async function searchProducts(query, deps = {}) {
     },
     { ...deps, env },
   );
+  // deps.titlesEn: the same list in English too (free, parallel), so the AI judge reads the sellers' own words: the Hebrew
+  // translation calls a shaver "מסורת חשמלית" or "מגב" and a trimmer "מספריים" (2026-11-02). Never fails the search.
+  const english = deps.titlesEn ? ask("EN").then((r) => listOf(r), () => []) : Promise.resolve([]);
   let result;
   try {
     result = await ask().catch(async (e) => {
@@ -88,7 +93,9 @@ export async function searchProducts(query, deps = {}) {
     if (e.code === "resp_code 405") return []; // AliExpress answers "The result is empty" with 405 (verified live 2026-10-23)
     throw e;
   }
-  const products = Array.isArray(result.products) ? result.products : (result.products?.product ?? []);
+  const products = listOf(result);
+  const en = new Map((await english).map((p) => [p.product_id, p.product_title]));
+  for (const p of products) if (en.get(p.product_id)) p.title_en = en.get(p.product_id);
   // The bot passes shorten:false and shortens only the products it shows (each link.generate call adds ~1 s, 2026-10-29).
   return deps.shorten === false ? products : shortenLinks(products, { ...deps, env });
 }

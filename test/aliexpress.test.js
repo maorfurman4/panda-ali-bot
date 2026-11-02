@@ -170,6 +170,22 @@ test("a random 405 'empty' is asked once more and its products come back (seen l
   assert.equal(calls.length, 2);
 });
 
+test("titlesEn: the same list in English adds each product's seller title; an English failure never fails the search", async () => {
+  const { fetch, calls } = gateway({
+    "aliexpress.affiliate.product.query": (body) => ({ resp_result: { resp_code: "200", result: { products: body.target_language === "EN"
+      ? [{ product_id: "111", product_title: "ENCHEN Rotary Shaver for Men" }]
+      : [{ product_id: "111", product_title: "מסורת חשמלית" }, { product_id: "222", product_title: "מגב" }] } } }),
+  });
+  const products = await searchProducts("shaver", { fetch, env: LIVE_ENV, shorten: false, titlesEn: true });
+  assert.deepEqual(products.map((p) => [p.product_title, p.title_en]), [["מסורת חשמלית", "ENCHEN Rotary Shaver for Men"], ["מגב", undefined]]);
+  assert.deepEqual(calls.map((c) => c.target_language).sort(), ["EN", "HE"]);
+  const noEnglish = gateway({
+    "aliexpress.affiliate.product.query": (body) => (body.target_language === "EN" ? { error_response: { code: "invalid", msg: "x" } } : { resp_result: { resp_code: "200", result: { products: [{ product_id: "111", product_title: "מגב" }] } } }),
+  });
+  assert.equal((await searchProducts("shaver", { fetch: noEnglish.fetch, env: LIVE_ENV, shorten: false, titlesEn: true, sleep: noSleep }))[0].title_en, undefined);
+  assert.equal((await searchProducts("shaver", { fetch: noEnglish.fetch, env: LIVE_ENV, shorten: false })).length, 1, "no English call unless asked");
+});
+
 test("live search swaps the very long promotion links for short ones in ONE link.generate call", async () => {
   const { fetch, calls } = gateway({
     "aliexpress.affiliate.product.query": () => ({

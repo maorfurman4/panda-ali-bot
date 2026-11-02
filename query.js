@@ -550,7 +550,8 @@ export function createRelevanceFilter({ fetch = globalThis.fetch, env = process.
     if (!products.length || !env.OPENAI_API_KEY) return { exact: products, partial: [] };
     const also = (request.terms ?? []).map((t) => clean(t, 80)).filter(Boolean);
     const head = `Request: "${clean(request.he, 60)}" (${clean(request.en, 100)})` + (also.length ? `\nAlso searched as: ${also.join("; ")}` : "") + (request.looks ? `\nLooks like: ${clean(request.looks, 200)}` : "");
-    const lines = products.map((p, i) => `${i}. ${clean(p.product_title, 120)}`);
+    // The seller's English title when fetched (non-style searches only): the Hebrew translation misnames gadgets.
+    const lines = products.map((p, i) => `${i}. ${clean(p.title_en || p.product_title, 120)}`);
     // The final photo look gets 350 px photos: at 220 a dark brown dress passed as black (2026-11-01). Same price on gpt
     // ("low" is one 512 px tile either way); ~160 tokens each on Claude.
     const size = photos && !pick ? "350x350" : "220x220"; // style looks stay as they were at 17:30 (owner, 2026-11-01)
