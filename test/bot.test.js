@@ -700,6 +700,15 @@ test("at most 72 candidates go to the relevance check (keeps it fast)", async ()
   assert.equal(sentToAi, 72);
 });
 
+test("non-style pool: the best sellers of all lists go in first, even ones deep in a single list", async () => {
+  const main = Array.from({ length: 50 }, (_, i) => product(i + 1, { lastest_volume: String(300 - i) }));
+  const deep = Array.from({ length: 50 }, (_, i) => product(100 + i, { lastest_volume: String(i === 20 ? 13245 : 200 - i) }));
+  let pool = [];
+  const ctx = setup({ search: async (q) => (/wireless earbuds/.test(q) ? main : deep), understand: async () => intent({ alt_en: "anc earbuds" }), live: true, relevant: async (_r, p) => ((pool = p), { exact: p, partial: [] }) });
+  await ctx.bot.handleUpdate(textUpdate("חפש לי אוזניות"));
+  assert.equal(pool[0].lastest_volume, "13245", "the 13,245-sold one, 21st in its list, leads the pool");
+});
+
 test("a style search keeps 48 candidates for the relevance check, as approved", async () => {
   const many = Array.from({ length: 90 }, (_, i) => product(i + 1, { lastest_volume: String(1000 - i) }));
   let sentToAi = 0;

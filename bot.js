@@ -80,6 +80,7 @@ const COLOR_PICK_MAX = 4; // multi-color listings whose other photos are looked 
 // Style searches stay at 48, as approved (with 72 a blue gown got into "שמלת ערב שחורה ארוכה", 2026-11-02).
 const RELEVANCE_POOL = 48;
 const WIDE_POOL = 72;
+const SALES_SLOTS = 40; // of the wide pool: the best sellers of all lists; the rest in turn
 const PROVEN_SALES = 50; // 34- and 10-sold items took 2nd place at 10 (2026-11-02)
 const CHEAPEST = /הכי זול|הזול ביותר|הזולים ביותר|זול ביותר|במחיר הכי נמוך|הכי משתלם במחיר|cheapest|самый дешев|الأرخص/i;
 const SECOND_CHANCE_BUDGET_MS = 7000; // a slow AliExpress day: show what was found rather than wait another ~5 s (18-24 s outliers seen)
@@ -245,7 +246,13 @@ export async function pickProducts({ search, relevant, look = null, live, hash =
     // out of the pool ("מעמד טלפון לרכב של Baseus": 8 Baseus holders came back, none reached the AI, 2026-11-02).
     const named = (p) => typeof brandOnly === "string" && (p.product_title ?? "").toLowerCase().includes(brandOnly.toLowerCase());
     const brandFirst = (l) => (typeof brandOnly === "string" ? [...l.filter(named), ...l.filter((p) => !named(p))] : l);
-    const pool = inTurn([...mainLists, ...otherLists].map(brandFirst), poolSize);
+    // Non-style: the 40 best sellers of all the lists first, then the lists in turn. In turn alone, a 13,245-sold Baseus
+    // EP10 Pro 8th in one list stayed out while 300-sold 2nd places got in (owner's test: the judge saw 16.5 of the 20
+    // best sellers AliExpress returned, 20 with this; 94 recorded searches, 2026-11-02). The turns keep room for the real
+    // item when accessories outsell it (pacifier clips).
+    const lists = [...mainLists, ...otherLists].map(brandFirst);
+    const bestSold = style ? [] : brandFirst(rankProducts([...new Map(lists.flat().map((p) => [keyOf(p), p])).values()])).slice(0, SALES_SLOTS);
+    const pool = [...bestSold, ...inTurn(lists, poolSize - bestSold.length, new Set(bestSold.map(keyOf)))];
     // steady: the same verdict every time (temperature 0), on non-style searches only.
     const judge = () => relevant({ he: context, en: keywords, looks, terms: wordings, steady: !style }, pool).catch(() => ({ exact: [], partial: pool }));
     let out = await judge();
