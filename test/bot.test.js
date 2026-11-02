@@ -1108,6 +1108,21 @@ test("live search: best sellers and page 2 for the main words; a style search ad
   assert.ok(styled.checked.includes("9"), "a style search: the default-order item reaches the AI even with 3 sales");
 });
 
+test("a non-style search the language book knows searches inside its real category; a style search keeps the AI's", async () => {
+  const { bookEntry } = await import("../format.js");
+  const pan = bookEntry("מחבת").category;
+  const run = async (he, style) => {
+    const seen = [];
+    const search = async (q, o) => (o.category && seen.push(o.category), [product(1)]);
+    const ctx = setup({ search, live: true, understand: async () => intent({ corrected_he: he, category_id: 13, style }), relevant: async (_r, p) => ({ exact: p, partial: [] }) });
+    await ctx.bot.handleUpdate(textUpdate(`חפש לי ${he}`));
+    return [...new Set(seen)];
+  };
+  assert.deepEqual(await run("מחבת עם מכסה", false), [pan]);
+  assert.deepEqual(await run("מחבת עם מכסה", true), [13], "style: as approved");
+  assert.deepEqual(await run("משהו שהספר לא מכיר", false), [13]);
+});
+
 test("with the AI's main category, two more lists search inside it; without a category there are only the 3 lists", async () => {
   const seen = [];
   const search = async (q, o) => (seen.push(`${o.category ?? "-"}/${o.sort ?? o.page ?? "vol"}`), o.category ? [product(7)] : [product(1)]);

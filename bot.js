@@ -16,6 +16,7 @@ import {
   rankProducts,
   offColor,
   inColors,
+  bookEntry,
   trustedFirst,
   sameReviews,
   sellerFirst,
@@ -199,6 +200,9 @@ export async function pickProducts({ search, relevant, look = null, live, hash =
   // (2026-11-02). Over 59 recorded searches its lists held 11% of the AI pool and found 4% of the exact matches, most of
   // them dresses, so only style searches keep them.
   const byDefault = style ? [{ sort: "relevance" }] : [];
+  // A common non-style search the language book knows: its real (second-level) category instead of the AI's main-category
+  // guess ("כרית שינה" in Home Textile, not all of Home & Garden; 85 searches, labeled 2026-11-02). Style searches as approved.
+  if (!style && bookEntry(context)) category = bookEntry(context).category;
   const inCategory = category ? [{ category }, ...(style ? [{ category, sort: "relevance" }] : [])] : [];
   const LISTS = live ? [{}, { page: 2 }, ...byDefault, ...inCategory] : [{}];
   // Each list ranked on its own (best sellers first), then lists mixed in turn: every list's top items get in.

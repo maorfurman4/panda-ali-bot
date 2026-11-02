@@ -1,0 +1,1366 @@
+{
+ "built": "2026-11-02",
+ "source": "npm run vocab (Claude Sonnet labeled the 50 best sellers per search)",
+ "entries": [
+  {
+   "he": "אוזניות אלחוטיות",
+   "en": "wireless earbuds",
+   "category": 100000306,
+   "categoryName": "Portable Audio & Video",
+   "share": 100,
+   "real": 42,
+   "phrases": [
+    "bluetooth earphones",
+    "wireless bluetooth",
+    "wireless earbuds",
+    "noise cancelling",
+    "wireless headphones",
+    "tws wireless"
+   ]
+  },
+  {
+   "he": "רמקול בלוטוס",
+   "en": "bluetooth speaker",
+   "category": 100000306,
+   "categoryName": "Portable Audio & Video",
+   "share": 80,
+   "real": 20,
+   "phrases": [
+    "bluetooth speaker",
+    "sound box",
+    "speaker portable",
+    "wireless speaker",
+    "speaker mini",
+    "bathroom waterproof"
+   ]
+  },
+  {
+   "he": "מטען מהיר",
+   "en": "fast charger",
+   "category": 100001205,
+   "categoryName": "Mobile Phone Accessories",
+   "share": 60,
+   "real": 15,
+   "phrases": [
+    "iphone samsung xiaomi",
+    "wall adapter",
+    "eu us",
+    "us uk",
+    "uk plug",
+    "c charger"
+   ]
+  },
+  {
+   "he": "מטען אלחוטי",
+   "en": "wireless charger",
+   "category": 100001205,
+   "categoryName": "Mobile Phone Accessories",
+   "share": 90,
+   "real": 19,
+   "phrases": [
+    "fast charging",
+    "iphone pro",
+    "pro max",
+    "car wireless",
+    "magnetic car",
+    "charging station"
+   ]
+  },
+  {
+   "he": "סוללה ניידת",
+   "en": "power bank",
+   "category": 100001205,
+   "categoryName": "Mobile Phone Accessories",
+   "share": 100,
+   "real": 17,
+   "phrases": [
+    "iphone samsung",
+    "usb c cable",
+    "power bank 20000mah",
+    "external battery",
+    "pd fast",
+    "samsung s26"
+   ]
+  },
+  {
+   "he": "שעון חכם",
+   "en": "smart watch",
+   "category": 200003803,
+   "categoryName": "Smart Electronics",
+   "share": 76,
+   "real": 22,
+   "phrases": [
+    "smart watch",
+    "watch men",
+    "men women",
+    "fitness sport",
+    "sport bracelet",
+    "sleep monitor"
+   ]
+  },
+  {
+   "he": "מחזיק טלפון לרכב",
+   "en": "car phone holder",
+   "category": 200003411,
+   "categoryName": "Interior Accessories",
+   "share": 72,
+   "real": 26,
+   "phrases": [
+    "air vent",
+    "phone stand",
+    "universal car",
+    "suction cup",
+    "phone holder air",
+    "iphone samsung"
+   ]
+  },
+  {
+   "he": "מעמד לטלפון",
+   "en": "phone stand",
+   "category": 202228620,
+   "categoryName": "Holders & Stands",
+   "share": 85,
+   "real": 19,
+   "phrases": [
+    "phone holder",
+    "phone stand",
+    "iphone samsung",
+    "holder stand",
+    "stand iphone",
+    "samsung xiaomi"
+   ]
+  },
+  {
+   "he": "כיסוי לאייפון",
+   "en": "iphone case",
+   "category": 202228401,
+   "categoryName": "Mobile Phone Cases & Covers",
+   "share": 100,
+   "real": 42,
+   "phrases": [
+    "pro max",
+    "case iphone",
+    "iphone pro",
+    "phone case",
+    "max plus",
+    "max 16e"
+   ]
+  },
+  {
+   "he": "מגן מסך",
+   "en": "screen protector",
+   "category": 202242202,
+   "categoryName": "Mobile Phone Protective Film",
+   "share": 100,
+   "real": 30,
+   "phrases": [
+    "screen protector",
+    "tempered glass",
+    "iphone pro",
+    "pro max",
+    "protector iphone",
+    "anti spy"
+   ]
+  },
+  {
+   "he": "עכבר אלחוטי",
+   "en": "wireless mouse",
+   "category": 200001081,
+   "categoryName": "Computer Peripherals",
+   "share": 90,
+   "real": 39,
+   "phrases": [
+    "wireless mouse",
+    "gaming mouse",
+    "mouse ergonomic",
+    "attack shark",
+    "wireless gaming",
+    "tri mode"
+   ]
+  },
+  {
+   "he": "מצלמת אבטחה",
+   "en": "security camera",
+   "category": 3011,
+   "categoryName": "Video Surveillance",
+   "share": 68,
+   "real": 19,
+   "phrases": [
+    "night vision",
+    "video surveillance",
+    "home security",
+    "surveillance camera",
+    "smart home",
+    "camera monitor"
+   ]
+  },
+  {
+   "he": "מצלמת רכב",
+   "en": "dash cam",
+   "category": 200000285,
+   "categoryName": "Car Electronics",
+   "share": 100,
+   "real": 26,
+   "phrases": [
+    "dash cam",
+    "night vision",
+    "car dvr",
+    "24h parking",
+    "voice control",
+    "video recorder"
+   ]
+  },
+  {
+   "he": "שלט לקונסולה",
+   "en": "gamepad controller",
+   "category": 100000310,
+   "categoryName": "Games & Accessories",
+   "share": 97,
+   "real": 37,
+   "phrases": [
+    "hall effect",
+    "gaming controller",
+    "game controller",
+    "wireless gamepad",
+    "nintendo switch",
+    "gamesir nova"
+   ]
+  },
+  {
+   "he": "פס לד",
+   "en": "led strip",
+   "category": 390501,
+   "categoryName": "LED Lighting",
+   "share": 70,
+   "real": 13,
+   "phrases": [
+    "flexible ribbon",
+    "led strip light",
+    "control flexible",
+    "cob led",
+    "remote control",
+    "led lights"
+   ]
+  },
+  {
+   "he": "נורה חכמה",
+   "en": "smart bulb",
+   "category": 150402,
+   "categoryName": "Lighting Bulbs & Tubes",
+   "share": 85,
+   "real": 13,
+   "phrases": [
+    "smart life",
+    "led light",
+    "voice control",
+    "light bulbs",
+    "smart led",
+    "life app"
+   ]
+  },
+  {
+   "he": "מנורת שולחן",
+   "en": "desk lamp",
+   "category": 1504,
+   "categoryName": "Indoor Lighting",
+   "share": 79,
+   "real": 19,
+   "phrases": [
+    "desk lamp",
+    "night light",
+    "eye protection",
+    "table lamp",
+    "reading lamp",
+    "usb charging"
+   ]
+  },
+  {
+   "he": "מאוורר נייד",
+   "en": "portable fan",
+   "category": 200294142,
+   "categoryName": "Household Appliances",
+   "share": 67,
+   "real": 34,
+   "phrases": [
+    "handheld fan",
+    "portable handheld",
+    "usb rechargeable",
+    "cooling fan",
+    "small fan",
+    "fan outdoor"
+   ]
+  },
+  {
+   "he": "מכונת גילוח",
+   "en": "electric shaver",
+   "category": 200165142,
+   "categoryName": "Personal Care Appliances",
+   "share": 71,
+   "real": 17,
+   "phrases": [
+    "electric shaver",
+    "shaver men",
+    "shaving machine",
+    "foil shaver",
+    "shaver professional",
+    "mini electric"
+   ]
+  },
+  {
+   "he": "מכונת תספורת",
+   "en": "hair clipper",
+   "category": 200165142,
+   "categoryName": "Personal Care Appliances",
+   "share": 97,
+   "real": 28,
+   "phrases": [
+    "hair clipper",
+    "hair cutting",
+    "cutting machine",
+    "electric hair",
+    "professional hair",
+    "cordless hair"
+   ]
+  },
+  {
+   "he": "גוזם אף",
+   "en": "nose trimmer",
+   "category": 200165142,
+   "categoryName": "Personal Care Appliances",
+   "share": 67,
+   "real": 29,
+   "phrases": [
+    "hair trimmer",
+    "nose hair",
+    "nose ear",
+    "ear hair",
+    "trimmer men",
+    "trimmer rechargeable"
+   ]
+  },
+  {
+   "he": "ערכת טיפוח לגבר",
+   "en": "men grooming kit",
+   "category": 200165142,
+   "categoryName": "Personal Care Appliances",
+   "share": 69,
+   "real": 17,
+   "phrases": [
+    "grooming kit",
+    "hair trimmer",
+    "nose ear",
+    "trimmer men",
+    "usb rechargeable",
+    "electric grooming"
+   ]
+  },
+  {
+   "he": "מייבש שיער",
+   "en": "hair dryer",
+   "category": 200165142,
+   "categoryName": "Personal Care Appliances",
+   "share": 81,
+   "real": 6,
+   "phrases": [
+    "negative ion",
+    "speed hair",
+    "s wind",
+    "wind speed",
+    "speed negative",
+    "ion hair"
+   ]
+  },
+  {
+   "he": "מחליק שיער",
+   "en": "hair straightener",
+   "category": 200001168,
+   "categoryName": "Hair Care & Styling",
+   "share": 94,
+   "real": 17,
+   "phrases": [
+    "mini hair",
+    "curling iron",
+    "hair straightener brush",
+    "electric ceramic",
+    "hair straightener curling",
+    "portable flat"
+   ]
+  },
+  {
+   "he": "מסלסל שיער",
+   "en": "curling iron",
+   "category": 200001168,
+   "categoryName": "Hair Care & Styling",
+   "share": 100,
+   "real": 7,
+   "phrases": [
+    "curling wand",
+    "automatic hair",
+    "hair curler",
+    "wand professional",
+    "curly tongs",
+    "ceramic perm"
+   ]
+  },
+  {
+   "he": "מברשת שיניים חשמלית",
+   "en": "electric toothbrush",
+   "category": 200165142,
+   "categoryName": "Personal Care Appliances",
+   "share": 100,
+   "real": 17,
+   "phrases": [
+    "usb charging",
+    "electric toothbrush adults",
+    "ipx7 waterproof",
+    "ultrasonic toothbrush",
+    "electric toothbrush rotary",
+    "toothbrush rotary rechargeable"
+   ]
+  },
+  {
+   "he": "משקל אדם",
+   "en": "bathroom scale",
+   "category": 200033149,
+   "categoryName": "Household Merchandises",
+   "share": 100,
+   "real": 7,
+   "phrases": [
+    "bathroom scale",
+    "digital weight",
+    "body weight",
+    "weighing scale",
+    "body scale",
+    "scale accurate"
+   ]
+  },
+  {
+   "he": "אקדח עיסוי",
+   "en": "massage gun",
+   "category": 201217706,
+   "categoryName": "Massage & Relaxation",
+   "share": 100,
+   "real": 42,
+   "phrases": [
+    "massage gun",
+    "fascia gun",
+    "muscle relaxation",
+    "body massage",
+    "deep tissue",
+    "fitness equipment"
+   ]
+  },
+  {
+   "he": "סט סכינים",
+   "en": "knife set",
+   "category": 200000920,
+   "categoryName": "Kitchen,Dining & Bar",
+   "share": 100,
+   "real": 12,
+   "phrases": [
+    "stainless steel",
+    "cutting knife",
+    "meat cutting",
+    "kitchen knife",
+    "piece meat",
+    "knife m390"
+   ]
+  },
+  {
+   "he": "מחבת",
+   "en": "frying pan",
+   "category": 200000920,
+   "categoryName": "Kitchen,Dining & Bar",
+   "share": 76,
+   "real": 16,
+   "phrases": [
+    "non stick",
+    "pan non",
+    "kitchen cookware",
+    "stainless steel frying",
+    "steel frying pan",
+    "pan skillet"
+   ]
+  },
+  {
+   "he": "כוס תרמית",
+   "en": "thermos mug",
+   "category": 200000920,
+   "categoryName": "Kitchen,Dining & Bar",
+   "share": 100,
+   "real": 24,
+   "phrases": [
+    "stainless steel",
+    "coffee mug",
+    "vacuum flask",
+    "leak proof",
+    "water bottle",
+    "flask insulated"
+   ]
+  },
+  {
+   "he": "קופסת אוכל",
+   "en": "lunch box",
+   "category": 200000920,
+   "categoryName": "Kitchen,Dining & Bar",
+   "share": 78,
+   "real": 22,
+   "phrases": [
+    "lunch box",
+    "stainless steel",
+    "bento box",
+    "steel food",
+    "storage box",
+    "food storage"
+   ]
+  },
+  {
+   "he": "מארגן מטבח",
+   "en": "kitchen organizer",
+   "category": 1541,
+   "categoryName": "Home Storage & Organization",
+   "share": 80,
+   "real": 10,
+   "phrases": [
+    "space saving",
+    "adjustable fridge",
+    "rack kitchen",
+    "20pcs sturdy",
+    "sturdy clear",
+    "clear refrigerator"
+   ]
+  },
+  {
+   "he": "וילונות",
+   "en": "curtains",
+   "category": 405,
+   "categoryName": "Home Textile",
+   "share": 82,
+   "real": 5,
+   "phrases": [
+    "blackout curtain",
+    "curtain diy",
+    "diy portable",
+    "portable travel",
+    "travel removable",
+    "removable blocking"
+   ]
+  },
+  {
+   "he": "מצעים",
+   "en": "bed sheets",
+   "category": 405,
+   "categoryName": "Home Textile",
+   "share": 100,
+   "real": 8,
+   "phrases": [
+    "solid color",
+    "color mattress",
+    "180x200 fitted",
+    "fitted bed",
+    "bed sheet elastic",
+    "sheet elastic band"
+   ]
+  },
+  {
+   "he": "שטיח",
+   "en": "rug",
+   "category": 405,
+   "categoryName": "Home Textile",
+   "share": 100,
+   "real": 10,
+   "phrases": [
+    "living room",
+    "home decor",
+    "room carpet",
+    "carpet living",
+    "vikama creative",
+    "creative carpet"
+   ]
+  },
+  {
+   "he": "שעון קיר",
+   "en": "wall clock",
+   "category": 3710,
+   "categoryName": "Home Decor",
+   "share": 100,
+   "real": 18,
+   "phrases": [
+    "digital wall",
+    "living room",
+    "digital clock",
+    "clock living",
+    "large digital",
+    "clock wall"
+   ]
+  },
+  {
+   "he": "אגרטל",
+   "en": "vase",
+   "category": 3710,
+   "categoryName": "Home Decor",
+   "share": 100,
+   "real": 8,
+   "phrases": [
+    "home decoration",
+    "1pc hydroponics",
+    "hydroponics plants",
+    "plants desktop",
+    "desktop glass",
+    "glass planter"
+   ]
+  },
+  {
+   "he": "פרחים מלאכותיים",
+   "en": "artificial flowers",
+   "category": 100001824,
+   "categoryName": "Festive & Party Supplies",
+   "share": 100,
+   "real": 21,
+   "phrases": [
+    "artificial flowers",
+    "home room",
+    "wedding decoration",
+    "flowers vine",
+    "home decoration",
+    "diy gift"
+   ]
+  },
+  {
+   "he": "תמונה לסלון",
+   "en": "wall art",
+   "category": 3710,
+   "categoryName": "Home Decor",
+   "share": 100,
+   "real": 23,
+   "phrases": [
+    "wall art",
+    "canvas painting",
+    "custom canvas",
+    "home decor",
+    "living room",
+    "family life"
+   ]
+  },
+  {
+   "he": "פח אשפה",
+   "en": "trash can",
+   "category": 200033149,
+   "categoryName": "Household Merchandises",
+   "share": 100,
+   "real": 13,
+   "phrases": [
+    "garbage can",
+    "kitchen office",
+    "mini desktop",
+    "desktop bin",
+    "bin small",
+    "small trash"
+   ]
+  },
+  {
+   "he": "מגב",
+   "en": "mop",
+   "category": 200033149,
+   "categoryName": "Household Merchandises",
+   "share": 100,
+   "real": 6,
+   "phrases": [
+    "mini mop",
+    "squeeze mop",
+    "home cleaning",
+    "ilmh mini",
+    "mop self",
+    "self squeeze"
+   ]
+  },
+  {
+   "he": "בלנדר",
+   "en": "blender",
+   "category": 100000041,
+   "categoryName": "Kitchen Appliances",
+   "share": 88,
+   "real": 10,
+   "phrases": [
+    "juicer cup",
+    "fruit juice",
+    "electric juicer",
+    "portable juicer",
+    "fresh fruit",
+    "blender electric"
+   ]
+  },
+  {
+   "he": "קומקום",
+   "en": "electric kettle",
+   "category": 100000041,
+   "categoryName": "Kitchen Appliances",
+   "share": 83,
+   "real": 25,
+   "phrases": [
+    "stainless steel",
+    "water heater",
+    "electric gooseneck",
+    "gooseneck kettle",
+    "coffee pot",
+    "tea coffee"
+   ]
+  },
+  {
+   "he": "תבנית אפייה",
+   "en": "baking mold",
+   "category": 200000920,
+   "categoryName": "Kitchen,Dining & Bar",
+   "share": 100,
+   "real": 10,
+   "phrases": [
+    "non stick",
+    "air fryer",
+    "loaf pan",
+    "bread toast",
+    "cups silicone",
+    "mold cups"
+   ]
+  },
+  {
+   "he": "מטחנת פלפל",
+   "en": "pepper grinder",
+   "category": 200000920,
+   "categoryName": "Kitchen,Dining & Bar",
+   "share": 100,
+   "real": 33,
+   "phrases": [
+    "pepper grinder",
+    "salt pepper",
+    "adjustable coarseness",
+    "spice mill",
+    "stainless steel",
+    "electric salt"
+   ]
+  },
+  {
+   "he": "קרש חיתוך",
+   "en": "cutting board",
+   "category": 200000920,
+   "categoryName": "Kitchen,Dining & Bar",
+   "share": 92,
+   "real": 24,
+   "phrases": [
+    "double sided",
+    "food grade",
+    "stainless steel",
+    "thickened double",
+    "sided food",
+    "fruit meat"
+   ]
+  },
+  {
+   "he": "מדף למקלחת",
+   "en": "shower caddy",
+   "category": 200066142,
+   "categoryName": "Bathroom Fixture",
+   "share": 65,
+   "real": 24,
+   "phrases": [
+    "shower caddy",
+    "no drill",
+    "storage rack",
+    "wall mounted",
+    "bathroom shelf",
+    "bathroom storage"
+   ]
+  },
+  {
+   "he": "ראש מקלחת",
+   "en": "shower head",
+   "category": 200066142,
+   "categoryName": "Bathroom Fixture",
+   "share": 100,
+   "real": 26,
+   "phrases": [
+    "water saving",
+    "bathroom accessories",
+    "shower head pressure",
+    "pressure shower",
+    "shower head large",
+    "large flow"
+   ]
+  },
+  {
+   "he": "שמלת ערב",
+   "en": "evening dress",
+   "category": 200000347,
+   "categoryName": "Dresses",
+   "share": 95,
+   "real": 19,
+   "phrases": [
+    "long dress",
+    "maxi dress",
+    "dress women",
+    "party evening",
+    "wedding guest",
+    "gown elegant"
+   ]
+  },
+  {
+   "he": "שמלה ארוכה",
+   "en": "long dress",
+   "category": 200000347,
+   "categoryName": "Dresses",
+   "share": 94,
+   "real": 15,
+   "phrases": [
+    "long dress",
+    "maxi dress",
+    "v neck",
+    "sexy maxi",
+    "dress women",
+    "see through"
+   ]
+  },
+  {
+   "he": "חולצה לנשים",
+   "en": "women blouse",
+   "category": 201303001,
+   "categoryName": "Shirts & Blouses",
+   "share": 86,
+   "real": 30,
+   "phrases": [
+    "long sleeve",
+    "see through",
+    "chiffon blouse",
+    "loose top",
+    "sleeve shirt",
+    "shirts women"
+   ]
+  },
+  {
+   "he": "בגד ים לנשים",
+   "en": "women swimsuit",
+   "category": 200001918,
+   "categoryName": "Swimwears",
+   "share": 86,
+   "real": 30,
+   "phrases": [
+    "bathing suit",
+    "women swimsuit",
+    "sexy women",
+    "piece swimsuit",
+    "swimwear female",
+    "up bikini"
+   ]
+  },
+  {
+   "he": "פיג'מה",
+   "en": "pajamas",
+   "category": 200001894,
+   "categoryName": "Women's Sleep & Lounge",
+   "share": 80,
+   "real": 36,
+   "phrases": [
+    "home wear",
+    "two piece",
+    "short sleeved",
+    "summer short",
+    "vest shorts",
+    "sexy lingerie"
+   ]
+  },
+  {
+   "he": "צעיף",
+   "en": "scarf",
+   "category": 201531601,
+   "categoryName": "new Scarf &Wrap",
+   "share": 100,
+   "real": 15,
+   "phrases": [
+    "square scarf",
+    "scarf women",
+    "silk square",
+    "neck scarf",
+    "autumn winter",
+    "headband foulard"
+   ]
+  },
+  {
+   "he": "תיק יד",
+   "en": "handbag",
+   "category": 201336907,
+   "categoryName": "Women's Handbags",
+   "share": 71,
+   "real": 17,
+   "phrases": [
+    "shoulder bag",
+    "large capacity",
+    "tote bag",
+    "small square",
+    "square bag",
+    "crossbody bag"
+   ]
+  },
+  {
+   "he": "ארנק לאישה",
+   "en": "women wallet",
+   "category": 3803,
+   "categoryName": "Wallets & Holders",
+   "share": 82,
+   "real": 11,
+   "phrases": [
+    "card holder",
+    "coin purse",
+    "credit card",
+    "ultra thin",
+    "pu leather",
+    "wallet women's"
+   ]
+  },
+  {
+   "he": "תיק ערב",
+   "en": "clutch bag",
+   "category": 201336907,
+   "categoryName": "Women's Handbags",
+   "share": 93,
+   "real": 13,
+   "phrases": [
+    "luxury designer",
+    "bag purse",
+    "clutch purse",
+    "shoulder bags",
+    "evening clutch",
+    "purses handbag"
+   ]
+  },
+  {
+   "he": "נעלי עקב",
+   "en": "high heels",
+   "category": 200133142,
+   "categoryName": "Women's Shoes",
+   "share": 100,
+   "real": 27,
+   "phrases": [
+    "thin heels",
+    "open toe",
+    "pointed toe",
+    "ankle strap",
+    "women sandals",
+    "heels women"
+   ]
+  },
+  {
+   "he": "מגפיים",
+   "en": "boots",
+   "category": 200133142,
+   "categoryName": "Women's Shoes",
+   "share": 65,
+   "real": 35,
+   "phrases": [
+    "snow boots",
+    "ankle boots",
+    "non slip",
+    "women's boots",
+    "boots women's",
+    "autumn winter"
+   ]
+  },
+  {
+   "he": "שעון לאישה",
+   "en": "women watch",
+   "category": 200362145,
+   "categoryName": "Women's Watches",
+   "share": 100,
+   "real": 16,
+   "phrases": [
+    "reloj mujer",
+    "quartz watch",
+    "without box",
+    "arabic dial",
+    "women watches",
+    "girls clock"
+   ]
+  },
+  {
+   "he": "קליפס לשיער",
+   "en": "hair clips",
+   "category": 201303301,
+   "categoryName": "New Headwear",
+   "share": 94,
+   "real": 31,
+   "phrases": [
+    "hair accessories",
+    "hair clips",
+    "hair claw",
+    "clips women",
+    "women hair",
+    "women girls"
+   ]
+  },
+  {
+   "he": "חולצת פולו",
+   "en": "polo shirt",
+   "category": 200000779,
+   "categoryName": "Tops & Tees",
+   "share": 100,
+   "real": 43,
+   "phrases": [
+    "polo shirt",
+    "t shirt",
+    "short sleeve",
+    "shirt summer",
+    "solid color",
+    "business casual"
+   ]
+  },
+  {
+   "he": "חולצת טי לגבר",
+   "en": "men t shirt",
+   "category": 200000779,
+   "categoryName": "Tops & Tees",
+   "share": 68,
+   "real": 22,
+   "phrases": [
+    "t shirts",
+    "men women",
+    "neck t",
+    "men's t",
+    "shirt make",
+    "make your"
+   ]
+  },
+  {
+   "he": "מכנסיים לגבר",
+   "en": "men pants",
+   "category": 201240601,
+   "categoryName": "Pants",
+   "share": 100,
+   "real": 44,
+   "phrases": [
+    "casual pants",
+    "solid color",
+    "cotton linen",
+    "long pants",
+    "elastic waist",
+    "leg pants"
+   ]
+  },
+  {
+   "he": "שעון לגבר",
+   "en": "men watch",
+   "category": 200362146,
+   "categoryName": "Men's Watches",
+   "share": 67,
+   "real": 25,
+   "phrases": [
+    "quartz watch",
+    "reloj hombre",
+    "stainless steel",
+    "led digital",
+    "men business",
+    "business watches"
+   ]
+  },
+  {
+   "he": "ארנק לגבר",
+   "en": "men wallet",
+   "category": 3803,
+   "categoryName": "Wallets & Holders",
+   "share": 100,
+   "real": 31,
+   "phrases": [
+    "card holder",
+    "credit card",
+    "pu leather",
+    "short wallet",
+    "leather wallet",
+    "wallet men"
+   ]
+  },
+  {
+   "he": "נעלי ריצה",
+   "en": "running shoes",
+   "category": 200000950,
+   "categoryName": "Sneakers",
+   "share": 65,
+   "real": 20,
+   "phrases": [
+    "running shoes",
+    "shoes men",
+    "li ning",
+    "ning men's",
+    "racing running",
+    "breathable lightweight"
+   ]
+  },
+  {
+   "he": "בקבוק לתינוק",
+   "en": "baby bottle",
+   "category": 200002038,
+   "categoryName": "Feeding",
+   "share": 100,
+   "real": 6,
+   "phrases": [
+    "baby pp",
+    "pp bottle",
+    "bottle 330ml",
+    "330ml newborn",
+    "newborn baby",
+    "baby bottle handle"
+   ]
+  },
+  {
+   "he": "לגו",
+   "en": "building blocks",
+   "category": 200001383,
+   "categoryName": "Building & Construction Toys",
+   "share": 68,
+   "real": 19,
+   "phrases": [
+    "building blocks",
+    "shrimp model",
+    "puzzle assembly",
+    "boys girls",
+    "micro building",
+    "building block chopper"
+   ]
+  },
+  {
+   "he": "מכונית על שלט",
+   "en": "rc car",
+   "category": 200001385,
+   "categoryName": "Remote Control Toys",
+   "share": 100,
+   "real": 11,
+   "phrases": [
+    "remote control",
+    "control car",
+    "off road",
+    "drift rc",
+    "4wd remote",
+    "toy gift"
+   ]
+  },
+  {
+   "he": "כיסא קמפינג",
+   "en": "camping chair",
+   "category": 100005529,
+   "categoryName": "Camping & Hiking",
+   "share": 79,
+   "real": 19,
+   "phrases": [
+    "chair outdoor",
+    "aluminum alloy",
+    "fishing chair",
+    "moon chair",
+    "beach fishing",
+    "foldable camping"
+   ]
+  },
+  {
+   "he": "מזרן יוגה",
+   "en": "yoga mat",
+   "category": 100005371,
+   "categoryName": "Fitness & Body Building",
+   "share": 100,
+   "real": 12,
+   "phrases": [
+    "yoga pilates",
+    "anti slip",
+    "foldable yoga",
+    "exercise mat",
+    "4mm thick",
+    "eco friendly"
+   ]
+  },
+  {
+   "he": "כיסוי למושב רכב",
+   "en": "car seat cover",
+   "category": 200003411,
+   "categoryName": "Interior Accessories",
+   "share": 100,
+   "real": 9,
+   "phrases": [
+    "car seat covers",
+    "all season",
+    "leather car",
+    "season quilted",
+    "quilted faux",
+    "faux leather"
+   ]
+  },
+  {
+   "he": "מטהר אוויר לרכב",
+   "en": "car air freshener",
+   "category": 200003411,
+   "categoryName": "Interior Accessories",
+   "share": 100,
+   "real": 38,
+   "phrases": [
+    "car air",
+    "air freshener",
+    "long lasting",
+    "interior accessories",
+    "perfume car",
+    "odor eliminator"
+   ]
+  },
+  {
+   "he": "מברגה",
+   "en": "cordless drill",
+   "category": 1417,
+   "categoryName": "Power Tools",
+   "share": 100,
+   "real": 20,
+   "phrases": [
+    "electric drill",
+    "power tool",
+    "makita 18v",
+    "electric screwdriver",
+    "drill cordless",
+    "brushless electric"
+   ]
+  },
+  {
+   "he": "מטריה",
+   "en": "umbrella",
+   "category": 200033149,
+   "categoryName": "Household Merchandises",
+   "share": 100,
+   "real": 15,
+   "phrases": [
+    "uv protection",
+    "fully automatic",
+    "umbrella uv",
+    "automatic umbrella",
+    "sun umbrella",
+    "extra large"
+   ]
+  },
+  {
+   "he": "כרית צוואר",
+   "en": "neck pillow",
+   "category": 405,
+   "categoryName": "Home Textile",
+   "share": 78,
+   "real": 18,
+   "phrases": [
+    "memory foam",
+    "neck pillow",
+    "neck support",
+    "u shaped",
+    "foam neck",
+    "cervical support"
+   ]
+  },
+  {
+   "he": "קוביות אריזה",
+   "en": "packing cubes",
+   "category": 1541,
+   "categoryName": "Home Storage & Organization",
+   "share": 80,
+   "real": 31,
+   "phrases": [
+    "packing cubes",
+    "travel storage",
+    "storage bags",
+    "luggage organizer",
+    "travel organizer",
+    "clothes shoe"
+   ]
+  },
+  {
+   "he": "קולר לכלב",
+   "en": "dog collar",
+   "category": 100006664,
+   "categoryName": "Pet Products",
+   "share": 100,
+   "real": 12,
+   "phrases": [
+    "dog collar",
+    "small medium",
+    "medium large",
+    "large dogs",
+    "collar pet",
+    "collar small"
+   ]
+  },
+  {
+   "he": "מיטה לחתול",
+   "en": "cat bed",
+   "category": 100006664,
+   "categoryName": "Pet Products",
+   "share": 100,
+   "real": 18,
+   "phrases": [
+    "pet bed",
+    "cat bed",
+    "pet cat",
+    "winter warm",
+    "medium dog",
+    "soft pet"
+   ]
+  },
+  {
+   "he": "צעצוע לכלב",
+   "en": "dog toy",
+   "category": 100006664,
+   "categoryName": "Pet Products",
+   "share": 100,
+   "real": 20,
+   "phrases": [
+    "chew toy",
+    "toy small",
+    "small medium",
+    "medium dogs",
+    "toy dogs",
+    "dog toy"
+   ]
+  },
+  {
+   "he": "לק ג'ל",
+   "en": "gel nail polish",
+   "category": 200001147,
+   "categoryName": "Nail Art & Tools",
+   "share": 100,
+   "real": 14,
+   "phrases": [
+    "soak off",
+    "uv led",
+    "semi permanent",
+    "off uv",
+    "gel varnish",
+    "cat magnetic"
+   ]
+  },
+  {
+   "he": "מברשות איפור",
+   "en": "makeup brushes",
+   "category": 660103,
+   "categoryName": "Makeup",
+   "share": 100,
+   "real": 27,
+   "phrases": [
+    "makeup brush",
+    "brush soft",
+    "soft fluffy",
+    "powder eyeshadow",
+    "kabuki blending",
+    "beauty tools"
+   ]
+  },
+  {
+   "he": "ריסים מלאכותיים",
+   "en": "false eyelashes",
+   "category": 660103,
+   "categoryName": "Makeup",
+   "share": 100,
+   "real": 25,
+   "phrases": [
+    "false eyelashes",
+    "lash clusters",
+    "natural look",
+    "cat eye",
+    "mixed length",
+    "cluster lashes"
+   ]
+  }
+ ]
+}

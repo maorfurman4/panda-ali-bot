@@ -426,3 +426,13 @@ test("specialKind: a car charger is close for a charger request that doesn't say
   assert.ok(!specialKind("מטען קיר מהיר 65W GaN", "מטען מהיר fast charger"));
   assert.ok(!specialKind("מטען אלחוטי לרכב עם מחזיק", "מחזיק טלפון לרכב car phone holder"), "any car request keeps it");
 });
+
+test("bookEntry: the longest Hebrew label the request starts with; unknown requests get null", async () => {
+  const { bookEntry } = await import("../format.js");
+  assert.equal(bookEntry("מטען אלחוטי לאייפון")?.he, "מטען אלחוטי");
+  assert.equal(bookEntry("מטען לרכב"), null, "not in the book (no clear category): the AI's guess stays");
+  assert.equal(bookEntry("מחבת")?.he, "מחבת");
+  assert.equal(bookEntry("מחבתות מיוחדות"), null, "a label is a whole word, not a prefix of one");
+  assert.equal(bookEntry("שואב אבק"), null, "left out by hand: the plain word pulled car vacuums");
+  assert.ok(Number.isInteger(bookEntry("מחבת").category));
+});

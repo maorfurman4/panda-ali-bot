@@ -1,6 +1,7 @@
 // Hebrew message texts and formatting (HTML parse mode).
 // Every line starts with RLM so lines that begin with a digit, a price or a Latin brand still render right-to-left.
 import COUPONS from "./coupons.json" with { type: "json" };
+import VOCAB from "./vocab.json" with { type: "json" };
 
 export const RLM = "‏";
 const MIN_FEEDBACK = 90;
@@ -84,6 +85,14 @@ const COLORS = {
   brown: /חומה|חומים|חומות|\bbrown\b|\bcoffee\b/i, beige: /בז'|\bbeige\b|\bkhaki\b/i, gray: /אפור|\bgr[ae]y\b/i, orange: /כתום|\borange\b/i,
 };
 const named = (text) => Object.keys(COLORS).filter((c) => COLORS[c].test(text ?? ""));
+// The language book (vocab.json, from npm run vocab): a common search's real AliExpress category, found by the longest
+// Hebrew label the request starts with ("מטען לרכב" before "מטען"). null when the book doesn't know it.
+export function bookEntry(text = "") {
+  const t = text.replace(/\s+/g, " ").trim();
+  let best = null;
+  for (const e of VOCAB.entries) if ((t === e.he || t.startsWith(`${e.he} `)) && e.he.length > (best?.he.length ?? 0)) best = e;
+  return best;
+}
 // A listing in several colors, the asked one among them ("כחול, ירוק, שחור, צהוב…" for "שחורה", 2026-11-02).
 export const inColors = (title, request) => named(request).some((c) => named(title).includes(c)) && named(title).length > 1;
 export function offColor(title, request) {
