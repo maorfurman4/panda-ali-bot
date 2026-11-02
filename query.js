@@ -597,11 +597,15 @@ export function createRelevanceFilter({ fetch = globalThis.fetch, env = process.
       if (a.status === "rejected" || b.status === "rejected") return a.status === "fulfilled" ? a.value : b.status === "fulfilled" ? b.value : Promise.reject(a.reason);
       const [x, y] = [a.value, b.value];
       const list = (o, k) => (Array.isArray(o?.[k]) ? o[k] : []);
-      const exact = list(x, "exact").filter((i) => list(y, "exact").includes(i));
-      const any = new Set([...list(x, "exact"), ...list(x, "partial"), ...list(y, "exact"), ...list(y, "partial")]);
+      const kept = (o, i) => list(o, "exact").includes(i) || list(o, "partial").includes(i);
+      // A steady (non-style) request: gpt answers the same every time, Claude doesn't (and takes no temperature), so gpt's
+      // "exact" stands when Claude says only close, and is left out when Claude says it isn't the item at all (owner,
+      // 2026-11-02: a 9,832-sold VGR shaver was exact in one run and fell to "near" in two). Style: exact needs both.
+      const exact = list(x, "exact").filter((i) => (request.steady ? kept(y, i) : list(y, "exact").includes(i)));
+      const vetoed = new Set(request.steady ? list(x, "exact").filter((i) => !kept(y, i)) : []);
+      const any = new Set([...list(x, "exact"), ...list(x, "partial"), ...list(y, "exact"), ...list(y, "partial")].filter((i) => !vetoed.has(i)));
       // One judge exact and the other close: "near", ranked after exact and before close, and not "no exact match"
       // (one pacifier set, two S24 cases and "no exact" on electric spice grinders when exact needed both, 2026-11-02).
-      const kept = (o, i) => list(o, "exact").includes(i) || list(o, "partial").includes(i);
       const near = [...any].filter((i) => !exact.includes(i) && kept(x, i) && kept(y, i) && (list(x, "exact").includes(i) || list(y, "exact").includes(i)));
       return { ...x, exact, near, partial: [...any].filter((i) => !exact.includes(i) && !near.includes(i)), brand: [...new Set([...list(x, "brand"), ...list(y, "brand")])] };
     };

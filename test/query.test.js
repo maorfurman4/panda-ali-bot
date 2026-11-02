@@ -500,6 +500,18 @@ test("two judges: one exact + one close is 'near'", async () => {
   assert.equal(out.partial.length, 0);
 });
 
+test("two judges on a steady (non-style) request: gpt exact + Claude close is exact; Claude 'not the item' leaves it out", async () => {
+  // gpt: a, b, c exact, d close. Claude: a exact, b close, c not the item, d exact.
+  const fetch = async (url) => (url.includes("anthropic") ? claudeAnswer({ exact: [0, 3], partial: [1], brand: [], banner: [] }) : openaiAnswer({ exact: [0, 1, 2], partial: [3], brand: [], banner: [] }));
+  const items = ["a", "b", "c", "d"].map((product_title) => ({ product_title }));
+  const steady = await createRelevanceFilter({ fetch, env: CLAUDE_ENV })({ he: "מכונת גילוח", en: "shaver", steady: true }, items);
+  assert.deepEqual(steady.exact.map((p) => p.product_title), ["a", "b"], "Claude's 'close' no longer drops gpt's exact");
+  assert.deepEqual(steady.near.map((p) => p.product_title), ["d"], "Claude exact + gpt close: near, as before");
+  assert.ok(![...steady.exact, ...steady.near, ...steady.partial].some((p) => p.product_title === "c"), "Claude: not the item -> left out");
+  const style = await createRelevanceFilter({ fetch, env: CLAUDE_ENV })({ he: "שמלה", en: "dress" }, items);
+  assert.deepEqual(style.exact.map((p) => p.product_title), ["a"], "style: exact still needs both");
+});
+
 test("the final photo look: two judges for a named color (350 px photos), one judge otherwise; the color title check stays one judge", async () => {
   const run = async (he, opts) => {
     const urls = [];
