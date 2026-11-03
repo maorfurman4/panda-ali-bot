@@ -218,6 +218,7 @@ export function brandModel(brand, keywords) {
 // A product found by more of the bot's wordings counts more (+35% each): over 600 judged products, those found by 3+
 // wordings were 42% other products, those found by one 78% (owner's review, 2026-11-03). With enough candidates, ones sold
 // under FEW_SOLD times only fill what is left: they almost never reach a card.
+const BRAND_FILL_POOL = 30; // other-brand candidates judged again without the brand
 const SCREEN_POOL = 120; // candidates the gatekeeper looks at, before the judges' poolSize
 const CATEGORY_SHARE = 0.4;
 const POOL_EACH = 3;
@@ -374,6 +375,17 @@ export async function pickProducts({ search, relevant, look = null, live, hash =
         exact = exact.concat(again.exact ?? []);
         partial = partial.concat(again.partial ?? []);
       }
+    }
+    // A brand search with fewer than limit items of the brand: the best other products of the same kind fill the card (always
+    // 4, owner). The judges saw them against "Anker Liberty Pro" and left other brands out, though their rule says close
+    // (the card came out with 3, 2026-11-03), so they are judged once more against the item without the brand.
+    const ofBrandName = (p) => typeof brandOnly === "string" && (p.product_title ?? "").toLowerCase().includes(brandOnly.toLowerCase());
+    const kept = new Set([...exact, ...near, ...partial].map(keyOf));
+    if (typeof brandOnly === "string" && [...exact, ...near, ...partial].filter(ofBrandName).length < limit && Date.now() - started < SECOND_CHANCE_BUDGET_MS) {
+      const others = pool.filter((p) => !kept.has(keyOf(p)) && !ofBrandName(p)).slice(0, BRAND_FILL_POOL);
+      const generic = fallback || keywords.replace(new RegExp(brandOnly, "ig"), "").replace(/\s+/g, " ").trim();
+      const again = others.length ? await relevant({ he: `${context} (מכל מותג)`, en: generic, looks, steady: !style }, others).catch(() => null) : null;
+      partial = partial.concat(again ? [...(again.exact ?? []), ...(again.near ?? [])] : []);
     }
   }
   // Trusted products first (≥10 sold and ≥92% positive feedback, ≈4.6 stars; checked against the site's stars), so a card isn't led by unknown
@@ -591,7 +603,9 @@ export function orderCard(found, { context, style = false, cheapest = false, lim
   // titled "black", a steel faucet for "שחור", 2026-11-01). "הכי זול" stays cheapest first.
   const order = (list) => trustedFirst(list, { bySales: !style, look: namesLook(context) });
   if (!cheapest) found = found.some((p) => p.looked) ? [...order(found.filter((p) => p.looked)), ...order(found.filter((p) => !p.looked))] : order(found);
-  found = varied(found, context, limit);
+  // Non-style cards show the strongest products even when they look alike (owner, 2026-11-03): the "at most 2 alike" rule
+  // pushed a 49,592-sold LED strip to 11th and 3,256/2,026-sold satin ribbons off a card of 692/507-sold ones. Style
+  // searches keep their variety (above), as approved.
   // One brand slot per card (🏷️ second): the sales order can bring the next card's brand item up (two 🏷️ in one card,
   // Kemei and ENCHEN, 2026-11-01), so a second one in a card shows as an ordinary product; the first moves back second.
   found = found.map((p, i) => (p.brandSlot && found.findIndex((q, j) => q.brandSlot && Math.floor(j / limit) === Math.floor(i / limit)) !== i ? { ...p, brandSlot: false } : p));
