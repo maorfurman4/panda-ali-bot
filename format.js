@@ -236,7 +236,7 @@ function askedHolidays(request) {
   return asked;
 }
 export const offTheme = (title, request = "") => {
-  const asked = askedHolidays(request), named = holidaysIn(title);
+  const asked = askedHolidays(request), named = holidaysIn(head(title));
   return named.length > 0 && !named.some((h) => asked.includes(h));
 };
 
@@ -260,7 +260,12 @@ const SPECIAL_KINDS = [
   /measuring|כוס מדידה|כלי מדידה/i,
   /personali[sz]ed|custom photo|your (?:own )?photo|(?:תמונה|פוסטר|הדפס|קנבס|כרית|ציפית|ספל)[^,]{0,20}בהתאמה אישית/i,
 ];
-export const specialKind = (title, request = "") => SPECIAL_KINDS.some((k) => k.test(title ?? "") && !k.test(request)) || carCharger(title, request);
+// The kind and the theme are read from the title's start, where sellers name the item; the long tail lists uses and
+// occasions ("…קישוט עשה זאת בעצמך" on a 31,512-sold LED strip, "…לחוץ לחדר האמבטיה" on a 26,686-sold waterproof speaker,
+// "…חג המולד" on satin ribbons and LED strips all pushed real items down or out; audit of 1,096 titles, 2026-11-03).
+const THEME_HEAD = 60;
+const head = (title) => (title ?? "").slice(0, THEME_HEAD);
+export const specialKind = (title, request = "") => SPECIAL_KINDS.some((k) => k.test(head(title)) && !k.test(request)) || carCharger(title, request);
 // A car charger or a car phone holder is close unless the request is about a car at all (a car charger sat 4th for
 // "מטען מהיר"; car holders led "מעמד לטלפון", a desk stand; live tests 2026-11-02).
 const CAR_CHARGER = /(?:מטען|מחזיק|מעמד|תושבת|charger|holder|mount)[^,]{0,45}?(?:\sל?רכב|\bcar\b|מצית|למזגן|למיזוג)|\bcar\s+(?:fast\s+)?(?:charger|phone\s+(?:holder|mount))/i;
@@ -299,6 +304,8 @@ export function isPartFor(title, request = "") {
   // מחזיק / מעמד / תושבת are one item for a holder request: AliExpress titles most car phone holders "תושבת…", and every
   // one, Baseus too, was dropped as a part for "מחזיק טלפון לרכב" and "מעמד טלפון לרכב של Baseus" (2026-11-02).
   if (HOLDER_WORDS.test(first) && HOLDER_REQUEST.test(request)) return false;
+  // A charger is often titled "מתאם…" (a 61,683-sold "מתאם טעינה מהירה לרכב 6 ב-1" was dropped as a part for "מטען לרכב").
+  if (/^(?:מתאם|מתאמי)$/.test(first) && /מטען|מטעני|מתאם|charger|adapter/i.test(request) && /טעינ|מטען|charg/i.test(body)) return false;
   return PART_FIRST_WORDS.test(first) && !request.includes(first.slice(0, 4)); // 4 letters: "כיסוי" isn't "כיסא"
 }
 

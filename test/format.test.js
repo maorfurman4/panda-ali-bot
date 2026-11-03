@@ -478,3 +478,14 @@ test("white noise is not a color: no color note and no color photo check", async
   assert.equal(namesLook("מכונת רעש לבן white noise machine"), false);
   assert.equal(namesLook("תיק לבן"), true);
 });
+
+test("audit 2026-11-03: kind and holiday are read from the title's start; a charger titled 'מתאם' is a charger", async () => {
+  const { specialKind, offTheme, isPartFor } = await import("../format.js");
+  assert.equal(specialKind("פס תאורת אווירה RGB USB 5V LED 5050 סנכרון מוזיקה סרט גמיש תאורת בית חכם שלט רחוק אפליקציה קישוט עשה זאת בעצמך", "פס לד"), false);
+  assert.equal(specialKind("רמקול נייד אלחוטי בלוטות' עם תאורת LED, עמיד למים IPX4, רמקול חזק לחוץ לחדר האמבטיה", "רמקול בלוטות' עמיד במים"), false);
+  assert.equal(specialKind("עכבר גיימינג אלחוטי RGB", "עכבר אלחוטי"), true, "a gaming mouse is still a gaming mouse");
+  assert.equal(offTheme("סרט סאטן באורך 25 יארדים, קשת מתנה לעטיפת מתנות, עבודת יד לעשייה עצמית לחתונה וחג המולד", "סרטי קישוט לקופסאות"), false);
+  assert.equal(offTheme("כיסוי כרית חג המולד סנטה", "כרית נוי"), true);
+  assert.equal(isPartFor("מתאם טעינה מהירה לרכב 6 ב-1 3.1A עם תצוגה דיגיטלית", "מטען לרכב"), false);
+  assert.equal(isPartFor("כבל PD 120W מסוג C לסוג C טעינה מהירה", "מטען לרכב"), true, "a cable is still not a charger");
+});
