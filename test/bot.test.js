@@ -945,14 +945,18 @@ test("a proven 'near' item is ranked with the exact ones by sales, not after all
   assert.notEqual(out[0].promotion_link.slice(-4), "_p98", "under twice the best exact one's sales: it waits behind them");
 });
 
-test("one AI call judges both the main and the broader search (no second check)", async () => {
+test("the broader search stays out of the judges' first pool; it is judged only when fewer than 4 really match", async () => {
   const checked = [];
   const search = async (q) => (q === "primary" ? [product(1)] : [product(2), product(3), product(4)]);
   const relevant = async (_r, p) => (checked.push(p.length), { exact: p, partial: [] });
   const ctx = setup({ search, relevant, live: true, understand: async () => intent({ keywords_en: "primary", fallback_en: "broader" }) });
   await ctx.bot.handleUpdate(textUpdate("חפש לי משהו"));
-  assert.deepEqual(checked, [4], "one call with the pool of both searches");
+  assert.deepEqual(checked, [1, 3], "first the main words alone, then the broader search's new candidates (2026-11-03)");
   assert.equal(shownIds(ctx.sent()[0]).length, 4);
+  const full = []; // enough real matches: the broader search is never judged
+  const ctx2 = setup({ search: async (q) => (q === "primary" ? SIX : [product(9)]), live: true, relevant: async (_r, p) => (full.push(p.length), { exact: p, partial: [] }), understand: async () => intent({ keywords_en: "primary", fallback_en: "broader" }) });
+  await ctx2.bot.handleUpdate(textUpdate("חפש לי משהו"));
+  assert.deepEqual(full, [6]);
 });
 
 test("the same search within 24 hours reuses the products: no new AliExpress or AI call", async () => {
@@ -1549,4 +1553,18 @@ test("the search fails only when every list failed: other wordings carry it when
   const ctx = setup({ search, live: true, understand: async () => intent({ alt_en: "bluetooth earphones" }) });
   await ctx.bot.handleUpdate(textUpdate("חפש לי אוזניות"));
   assert.equal(ctx.sent()[0].method, "sendPhoto");
+});
+
+test("gatekeeper: products it calls clearly another kind leave the judges' pool; a failure removes nothing", async () => {
+  const items = [product(1), product(2, { product_title: "LED strip light RGB" }), product(3)];
+  const judged = [];
+  const relevant = async (_r, p) => (judged.push(p.map((x) => x.promotion_link.at(-1))), { exact: p, partial: [] });
+  const screen = async (_r, p) => new Set(p.map((x, i) => (/LED/.test(x.product_title) ? i : -1)).filter((i) => i >= 0));
+  const ctx = setup({ search: async () => items, live: true, relevant, screen, understand: async () => intent() });
+  await ctx.bot.handleUpdate(textUpdate("חפש לי סרטי קישוט"));
+  assert.ok(!judged[0].includes("2"));
+  const judged2 = [];
+  const ctx2 = setup({ search: async () => items, live: true, relevant: async (_r, p) => (judged2.push(p.length), { exact: p, partial: [] }), screen: async () => null, understand: async () => intent() });
+  await ctx2.bot.handleUpdate(textUpdate("חפש לי סרטי קישוט"));
+  assert.equal(judged2[0], 3);
 });

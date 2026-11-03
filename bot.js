@@ -3,7 +3,7 @@
 import { Bot, InputFile } from "grammy";
 import { searchProducts, convertToAffiliate, isMockMode, shortenLinks, addStars } from "./aliexpress.js";
 import { findAliExpressUrl } from "./links.js";
-import { understandQuery, filterRelevant, nextAdvice, explainFit, shortTitles, pickColorPhotos } from "./query.js";
+import { understandQuery, filterRelevant, nextAdvice, explainFit, shortTitles, pickColorPhotos, screenPool } from "./query.js";
 import { makeCollage, photoHash } from "./collage.js";
 import { createModeration } from "./moderation.js";
 import { stats as defaultStats } from "./stats.js";
@@ -215,8 +215,14 @@ export function brandModel(brand, keywords) {
 // By turns alone a 25,335-sold LED strip at #20 in 9 of 15 lists, and a 15,417-sold toothbrush at #10 of the main list,
 // never reached the AI. On 20 searches' lists: products with 5,000+ sales reaching the AI 295 -> 472 of 638, no search
 // fewer, every list still in (owner, 2026-11-03).
+// A product found by more of the bot's wordings counts more (+35% each): over 600 judged products, those found by 3+
+// wordings were 42% other products, those found by one 78% (owner's review, 2026-11-03). With enough candidates, ones sold
+// under FEW_SOLD times only fill what is left: they almost never reach a card.
+const SCREEN_POOL = 120; // candidates the gatekeeper looks at, before the judges' poolSize
+const CATEGORY_SHARE = 0.4;
 const POOL_EACH = 3;
-const PER_LIST = 0.15;
+const PER_LIST = 0.35;
+const FEW_SOLD = 5;
 export function strongPool(lists, size, keyOf = (p) => p.product_id ?? p.promotion_link) {
   const head = [], seen = new Set();
   for (let i = 0; i < POOL_EACH && head.length < size; i++) {
@@ -228,7 +234,10 @@ export function strongPool(lists, size, keyOf = (p) => p.product_id ?? p.promoti
     if (!seen.has(keyOf(p)) && !rest.has(keyOf(p))) rest.set(keyOf(p), p);
   }
   const weight = (p) => strength(p) * (1 + PER_LIST * (count.get(keyOf(p)) - 1));
-  return head.concat([...rest.values()].sort((a, b) => weight(b) - weight(a)).slice(0, size - head.length));
+  const sold = (p) => Number(p.lastest_volume) >= FEW_SOLD;
+  const ranked = [...rest.values()].sort((a, b) => weight(b) - weight(a));
+  const fill = ranked.filter(sold).length >= size - head.length ? ranked.filter(sold) : [...ranked.filter(sold), ...ranked.filter((p) => !sold(p))];
+  return head.concat(fill.slice(0, size - head.length));
 }
 
 // Every advisor button should lead to a strong card (owner, 2026-11-02). Each kind option is looked up on AliExpress: one
@@ -250,7 +259,7 @@ export async function checkOptions(search, options, { minIls = null, maxIls = nu
   return (kept.length >= 2 ? kept : ranked.slice(0, 2)).map((x) => x.o);
 }
 
-export async function pickProducts({ search, relevant, look = null, live, hash = null, pickPhoto = null }, { keywords, fallback, alt = null, terms = [], category = null, looks = null, context, maxPriceIls = null, minPriceIls = null, brandOnly = false, cheapest = false, style = false, brands = [], limit = 4, extra = 0 }) {
+export async function pickProducts({ search, relevant, look = null, live, hash = null, pickPhoto = null, screen = null }, { keywords, fallback, alt = null, terms = [], category = null, looks = null, context, maxPriceIls = null, minPriceIls = null, brandOnly = false, cheapest = false, style = false, brands = [], limit = 4, extra = 0 }) {
   const keyOf = (p) => p.product_id ?? p.promotion_link;
   const started = Date.now();
   // AliExpress's best-seller list often buries the real item under accessories that sell more ("adjustable desk" -> phone
@@ -292,13 +301,26 @@ export async function pickProducts({ search, relevant, look = null, live, hash =
   const wordings = live ? [...new Set([shortModel, alt, ...terms, ...brandWords].filter((t) => t && t !== keywords))] : [];
   // A "<brand> <item>" list that comes back empty usually is empty ("QCY white wireless earbuds" in every run, 2026-11-02):
   // no second ask, which would only wait 1.2 s.
-  const [main, wide, ...reworded] = await Promise.allSettled([fetchLists(keywords, LISTS), broader ? fetchLists(fallback, [{}]) : Promise.resolve([]), ...wordings.map((t) => fetchLists(t, [brandWords.has(t) ? { askAgain: false } : {}]))]);
+  // AliExpress's own category for the item, read from the main words' results (free): one more list inside it when most of
+  // them share one category the AI didn't name. Its lists hold fewer other products (53% vs 75%, 600 judged, 2026-11-03).
+  const mainP = fetchLists(keywords, LISTS);
+  const sameCat = live && !style ? mainP.then((ls) => {
+    const tally = new Map(); const all = ls.flat();
+    for (const p of all) if (p.second_level_category_id) tally.set(p.second_level_category_id, (tally.get(p.second_level_category_id) ?? 0) + 1);
+    const [id, n] = [...tally].sort((a, b) => b[1] - a[1])[0] ?? [];
+    return id && n >= all.length * CATEGORY_SHARE && String(id) !== String(category) ? fetchLists(keywords, [{ category: id }]) : [];
+  }) : Promise.resolve([]);
+  const [main, wide, catList, ...reworded] = await Promise.allSettled([mainP, broader ? fetchLists(fallback, [{}]) : Promise.resolve([]), sameCat, ...wordings.map((t) => fetchLists(t, [brandWords.has(t) ? { askAgain: false } : {}]))]);
   // The search fails only when every list failed: with AliExpress slow, the main words timed out at 10 s while other
   // wordings had come back, and the shopper got "תקלה בחיבור" (owner, 2026-11-03).
   if (main.status === "rejected" && (!broader || wide.status === "rejected") && reworded.every((r) => r.status === "rejected")) throw main.reason;
   if (main.status === "rejected") console.error(`main search failed, using the other wordings: ${main.reason.message}`);
   const mainLists = main.status === "fulfilled" ? main.value : [];
-  const otherLists = [...reworded, wide].flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+  // The broader search joins the judges' pool only on style searches (as approved) and in demo mode; on others it is a
+  // second chance when too few match: its lists were 85-100% other products ("ribbon", "cushion cover", 2026-11-03).
+  const ok = (r) => (r.status === "fulfilled" ? r.value : []);
+  const wideLists = ok(wide);
+  const otherLists = [...reworded, catList, ...(live && !style ? [] : [wide])].flatMap(ok);
   const first = inTurn(mainLists);
   const more = inTurn(otherLists, Infinity, new Set(first.map(keyOf)));
   let exact = first.length >= limit ? first : first.concat(more); // demo mode (no AI): the broader search only tops up
@@ -315,7 +337,13 @@ export async function pickProducts({ search, relevant, look = null, live, hash =
     const named = (p) => typeof brandOnly === "string" && (p.product_title ?? "").toLowerCase().includes(brandOnly.toLowerCase());
     const brandFirst = (l) => (typeof brandOnly === "string" ? [...l.filter(named), ...l.filter((p) => !named(p))] : l);
     const lists = [...mainLists, ...otherLists].map(brandFirst);
-    const pool = style ? inTurn(lists, poolSize) : strongPool(lists, poolSize, keyOf); // style searches as approved
+    // Non-style: a wider set of candidates, the gatekeeper removes clearly other products, the first poolSize left go to the
+    // judges (60% of the judges' pool was other products, owner's review 2026-11-03). Style searches as approved.
+    let pool = style ? inTurn(lists, poolSize) : strongPool(lists, screen ? SCREEN_POOL : poolSize, keyOf);
+    if (!style && screen) {
+      const drop = await screen({ he: context, en: keywords }, pool).catch(() => null);
+      pool = pool.filter((_, i) => !drop?.has(i)).slice(0, poolSize);
+    }
     // steady: the same verdict every time (temperature 0), on non-style searches only.
     const judge = () => relevant({ he: context, en: keywords, looks, terms: wordings, steady: !style }, pool).catch(() => ({ exact: [], partial: pool }));
     let out = await judge();
@@ -333,9 +361,13 @@ export async function pickProducts({ search, relevant, look = null, live, hash =
     for (const p of out.brand ?? []) known.add(keyOf(p));
     // Second chance: too few matches -> search the AI's other wording and check only the new candidates (one more AI call,
     // only for weak searches: "baby pacifier" returned clips, "silicone orthodontic pacifier" returns pacifiers).
-    if (alt && exact.length + partial.length < limit && Date.now() - started < SECOND_CHANCE_BUDGET_MS) {
-      const known = new Set([...first, ...more].map(keyOf));
-      const fresh = await find(alt, [{}, ...byDefault, ...(category ? [inCategory.at(-1)] : [])]).then((l) => l.filter((p) => !known.has(keyOf(p))), () => []);
+    // The broader search's second chance comes when fewer than limit are real matches (close ones don't count), as when it
+    // was in the first pool; the other wording's when fewer than limit match at all.
+    const fewExact = !style && wideLists.length && exact.length + near.length < limit;
+    if (((alt && exact.length + partial.length < limit) || fewExact) && Date.now() - started < SECOND_CHANCE_BUDGET_MS) {
+      const known = new Set([...pool, ...(style ? [] : first)].map(keyOf));
+      const altFresh = alt ? await find(alt, [{}, ...byDefault, ...(category ? [inCategory.at(-1)] : [])]).catch(() => []) : [];
+      const fresh = [...new Map([...altFresh, ...inTurn(wideLists)].filter((p) => !known.has(keyOf(p))).map((p) => [keyOf(p), p])).values()];
       if (fresh.length) {
         const again = await relevant({ he: context, en: alt, looks, terms: wordings, steady: !style }, fresh.slice(0, poolSize)).catch(() => ({ exact: [], partial: [] }));
         for (const p of again.brand ?? []) known.add(keyOf(p));
@@ -596,6 +628,7 @@ export function createBot({
   relevant = filterRelevant,
   look = (request, products, opts = {}) => filterRelevant(request, products, { photos: true, ...opts }),
   pickPhoto = pickColorPhotos,
+  screen = screenPool,
   advise = nextAdvice,
   explain = explainFit,
   title = shortTitles,
@@ -782,7 +815,7 @@ export function createBot({
         found = hit.found;
         stats.count("cached");
       } else {
-        const pick = (min) => pickProducts({ search, relevant, look, live: live ?? !isMockMode(), hash, pickPhoto }, { keywords, fallback, alt, terms, category, looks, context, maxPriceIls, minPriceIls: min, brandOnly, cheapest, style, brands, limit, extra: limit * MORE_PAGES });
+        const pick = (min) => pickProducts({ search, relevant, look, live: live ?? !isMockMode(), hash, pickPhoto, screen }, { keywords, fallback, alt, terms, category, looks, context, maxPriceIls, minPriceIls: min, brandOnly, cheapest, style, brands, limit, extra: limit * MORE_PAGES });
         found = await pick(minPriceIls);
         if (!found.length && floorOnly) found = await pick(null); // the AI's price floor found nothing: better cheaper than empty
         // Short links and short Hebrew names together (parallel, no extra wait); names cover the "עוד" pages too.
