@@ -218,6 +218,7 @@ export function brandModel(brand, keywords) {
 // A product found by more of the bot's wordings counts more (+35% each): over 600 judged products, those found by 3+
 // wordings were 42% other products, those found by one 78% (owner's review, 2026-11-03). With enough candidates, ones sold
 // under FEW_SOLD times only fill what is left: they almost never reach a card.
+const PHOTO_SAFE_SOLD = 1000; // a title-exact product sold more than this is never dropped by the photo look alone
 const BRAND_FILL_POOL = 30; // other-brand candidates judged again without the brand
 const SCREEN_POOL = 120; // candidates the gatekeeper looks at, before the judges' poolSize
 const CATEGORY_SHARE = 0.4;
@@ -533,7 +534,11 @@ export async function pickProducts({ search, relevant, look = null, live, hash =
       // Aruba", though both title judges called it the same kind of item (the AP22 card came out with 1 product, 2026-11-03).
       const kept = head.filter((p) => ok.has(keyOf(p)) || p.brandFill);
       const rest = shown.slice(head.length);
-      if (kept.length) shown = [...kept.filter((p) => !close.has(keyOf(p))).map((p) => ({ ...p, looked: true })), ...kept.filter((p) => close.has(keyOf(p))).map((p) => ({ ...p, match: "partial", offColor: true, looked: true })), ...(namedColor ? [] : rest)];
+      // A best seller both title judges called exact isn't dropped by one photo verdict: the look rejected a 50,320-sold car
+      // charger in one run and passed it in the next (2026-11-03). It moves down instead (unlooked ones follow the looked).
+      // A named color keeps the drop: there the photo is the only proof of the color.
+      const strongMiss = namedColor ? [] : head.filter((p) => !ok.has(keyOf(p)) && p.match === "exact" && Number(p.lastest_volume) > PHOTO_SAFE_SOLD);
+      if (kept.length) shown = [...kept.filter((p) => !close.has(keyOf(p))).map((p) => ({ ...p, looked: true })), ...kept.filter((p) => close.has(keyOf(p))).map((p) => ({ ...p, match: "partial", offColor: true, looked: true })), ...strongMiss, ...(namedColor ? [] : rest)];
       if (namedColor && shown.length < limit) shown = shown.concat((await moreInColor(rest, shown)).map((p) => ({ ...p, looked: true })));
     }
   }

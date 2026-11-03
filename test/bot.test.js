@@ -1579,3 +1579,14 @@ test("brand search with too few brand items: other brands are judged again witho
   assert.deepEqual(shownIds(ctx.sent()[0]).slice(0, 2), ["1", "2"], "the brand first");
   assert.equal(shownIds(ctx.sent()[0]).length, 4);
 });
+
+test("photo look: a title-exact best seller (1,000+ sold) it rejects moves down instead of out; others still drop", async () => {
+  const items = [product(1, { lastest_volume: "50320" }), product(2, { lastest_volume: "40000" }), product(3, { lastest_volume: "30000" }), product(4, { lastest_volume: "20000" }), product(5, { lastest_volume: "300" })];
+  const look = async (_r, ps) => ({ exact: ps.filter((p) => !/_p(1|5)$/.test(p.promotion_link)), partial: [] }); // rejects 1 and 5
+  const ctx = setup({ search: async () => items, live: true, look, understand: async () => intent({ keywords_en: "car charger" }) });
+  await ctx.bot.handleUpdate(textUpdate("חפש לי מטען לרכב"));
+  const ids = shownIds(ctx.sent()[0]);
+  assert.ok(ids.includes("1"), "the 50,320-sold one stays in the card, after the photo-checked ones");
+  assert.equal(ids.at(-1), "1");
+  assert.ok(!ids.includes("5"), "a small seller the photo rejects still drops");
+});
