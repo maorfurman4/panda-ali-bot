@@ -1570,7 +1570,7 @@ test("gatekeeper: products it calls clearly another kind leave the judges' pool;
 });
 
 test("brand search with too few brand items: other brands are judged again without the brand and fill the card", async () => {
-  const items = SIX.map((p, i) => (i < 2 ? { ...p, product_title: `Xiaomi ${p.product_title}` } : p));
+  const items = SIX.map((p, i) => (i < 2 ? { ...p, product_title: ["Xiaomi Redmi Buds 6 earbuds", "Xiaomi Buds 5 Pro earbuds"][i] } : p));
   const asks = [];
   const relevant = async (r, p) => (asks.push(r.he), /מכל מותג/.test(r.he) ? { exact: p, partial: [] } : { exact: p.filter((x) => /Xiaomi/.test(x.product_title)), partial: [] });
   const ctx = setup({ search: async () => items, relevant, live: true, understand: async () => intent({ brand: "Xiaomi", keywords_en: "Xiaomi earbuds", fallback_en: "wireless earbuds" }) });
