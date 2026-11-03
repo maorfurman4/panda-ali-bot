@@ -574,3 +574,10 @@ test("slang: a known Israeli word adds its meaning to the request; whole words o
   await createUnderstander({ fetch, env: ENV })("מגב לרצפה");
   assert.match(bodies[0].input[0].content, /^מגב לרצפה\n\nNote: "מגב" \(Israeli usage\) = floor squeegee/);
 });
+
+test("trimLooks: a 'not …' kind that the bot searches for is removed; other exclusions stay", async () => {
+  const { trimLooks } = await import("../query.js");
+  assert.equal(trimLooks("a spray or liquid used to dissolve sticker glue; not a scraper, cleaner wipe or car polish", ["sticker remover spray", "sticker removal scraper tool"]), "a spray or liquid used to dissolve sticker glue; not cleaner wipe, car polish");
+  assert.equal(trimLooks("a flexible light strip; not a rigid lamp, tube light or cable", ["LED strip light"]), "a flexible light strip; not a rigid lamp, tube light or cable");
+  assert.equal(trimLooks("a towel bar; not a hook", ["towel bar", "towel hook"]), "a towel bar");
+});
