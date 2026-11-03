@@ -442,7 +442,10 @@ export async function pickProducts({ search, relevant, look = null, live, hash =
   // Only one that sold at least twice the best proven exact one: a 37,295-sold car holder ("near") led "מעמד לטלפון" over
   // 34,784-sold desk stands without this limit.
   const bestExact = Math.max(0, ...exactProven.map((p) => Number(p.lastest_volume)));
-  const strongNear = style ? [] : near.filter((p) => proven(p) && Number(p.lastest_volume) >= 2 * bestExact);
+  // Non-style: every proven "near" (one judge exact, the other close) ranks with the exact ones by sales (owner,
+  // 2026-11-03): over 600 judged products the second judge's "close" on a first-judge exact was often the real item (towel
+  // racks of 3,979 and 4,039 sold, a 7,058-sold car charger). Style searches keep "near" after "exact", as approved.
+  const strongNear = style ? [] : near.filter(proven);
   const short = Math.max(0, limit - exact.length - near.length - partial.length);
   const tiers = [style ? exactProven : rankProducts([...exactProven, ...strongNear]), lead, near.filter((p) => proven(p) && !strongNear.includes(p)), partial.filter(proven), exactSold.slice(lead.length), near.filter((p) => !proven(p)), exact.filter((p) => !sold(p)), partial.filter((p) => !proven(p)), rankProducts(brandFill).slice(0, short).map((p) => ({ ...p, brandFill: true }))];
   // "הכי זול": the matches cheapest first (exact before partial); the quality and suspicious-price filters still apply.

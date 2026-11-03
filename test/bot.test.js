@@ -942,7 +942,7 @@ test("a proven 'near' item is ranked with the exact ones by sales, not after all
   const close = [...items.slice(0, 14), product(98, { lastest_volume: "2000" })];
   const relevant2 = async (_r, p) => ({ exact: p.filter((x) => !x.promotion_link.endsWith("_p98")), near: p.filter((x) => x.promotion_link.endsWith("_p98")), partial: [] });
   const out = await pickProducts({ search: async () => close, relevant: relevant2, live: true }, { keywords: "phone stand", context: "מעמד לטלפון", limit: 4, extra: 8 });
-  assert.notEqual(out[0].promotion_link.slice(-4), "_p98", "under twice the best exact one's sales: it waits behind them");
+  assert.equal(out[0].promotion_link.slice(-4), "_p98", "any proven near ranks by sales with the exact ones (owner, 2026-11-03); car holders for a desk stand are moved to close by code");
 });
 
 test("the broader search stays out of the judges' first pool; it is judged only when fewer than 4 really match", async () => {
