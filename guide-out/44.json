@@ -1,0 +1,948 @@
+[
+ {
+  "he": "אוזניות אלחוטיות",
+  "en": [
+   "wireless earbuds",
+   "TWS bluetooth earbuds",
+   "noise cancelling earbuds"
+  ],
+  "counts": {
+   "pool": 90,
+   "real": 64,
+   "close": 11
+  },
+  "clean": [
+   {
+    "w": "wireless earbuds",
+    "real": 15,
+    "of": 20
+   },
+   {
+    "w": "TWS bluetooth earbuds",
+    "real": 16,
+    "of": 20
+   },
+   {
+    "w": "noise cancelling earbuds",
+    "real": 10,
+    "of": 20
+   }
+  ],
+  "phrases": [
+   "wireless bluetooth",
+   "bluetooth earphones",
+   "bluetooth 5.3",
+   "tws wireless",
+   "touch control",
+   "wireless earbuds",
+   "tws bluetooth",
+   "noise reduction",
+   "wireless headphones",
+   "wireless earphones"
+  ],
+  "trapPhrases": [
+   "noise cancelling headset",
+   "cancelling headset",
+   "hifi bass",
+   "earphones hifi",
+   "sport noise",
+   "sport noise cancelling"
+  ],
+  "topReal": [
+   "29774 · Original Lenovo LP40 Pro Wireless Bluetooth5.4 Headphones TWS Earphones Touch Control Spor",
+   "29132 · Lenovo LP40 Pro Bluetooth Earbuds Deep Bass Sound Touch Operation IPX5 Waterproof Wireless",
+   "27061 · X15 TWS Wireless Bluetooth Headset LED Display Gamer Earbuds with Mic Wireless Headphones ",
+   "20684 · Waterproof Wireless Bluetooth Earphones Noise Isolating Headsets With Microphone LED Displ",
+   "20401 · Q86 Bluetooth 5.3 Wireless Headphones Power LED Digital Display 24hours Endurance HiFi Gam",
+   "19226 · M10 Bluetooth Earphones Handfree LED Dispay Headphones Bluetooth HiFi Stereo Music Wireles"
+  ],
+  "topTraps": [
+   "27164 · KZ EDX PRO Dynamic Earphones HIFI Bass Earbuds In Ear Monitor Sport Noise Cancelling Heads",
+   "25401 · KZ EDX PRO X IEM Earphones Dynamic Drive HiFi Deep Bass Sound Earbud Sport Music Noise Can",
+   "20552 · Portable Earbud Cleaning Pen Soft Brush Head Multi-function Dust Remover Tool for Wireless",
+   "19274 · KZ EDXPRO 10mm Dual Magnetic Circuit Dynamic Drive Earphone HIFI Bass Earbud Sport Noise C",
+   "13635 · KZ EDX PRO Dynamic Earphones HIFI Bass Earbuds In Ear Monitor Sport Noise Cancelling Heads"
+  ],
+  "categories": [
+   "Portable Audio & Video (100000306): 64"
+  ],
+  "hebrew": [
+   "אוזניות",
+   "אלחוטיות",
+   "עם",
+   "בלוטות'",
+   "ספורט",
+   "סטריאו",
+   "רעש",
+   "עמידות"
+  ]
+ },
+ {
+  "he": "אוזניות קשת",
+  "en": [
+   "over ear headphones bluetooth",
+   "wireless headphones over ear",
+   "noise cancelling headphones"
+  ],
+  "counts": {
+   "pool": 90,
+   "real": 29,
+   "close": 5
+  },
+  "clean": [
+   {
+    "w": "over ear headphones bluetooth",
+    "real": 11,
+    "of": 20
+   },
+   {
+    "w": "wireless headphones over ear",
+    "real": 11,
+    "of": 20
+   },
+   {
+    "w": "noise cancelling headphones",
+    "real": 1,
+    "of": 20
+   }
+  ],
+  "phrases": [
+   "over ear",
+   "ear headset",
+   "hi res",
+   "anc wireless",
+   "qcy h3",
+   "noise cancellation",
+   "gaming headset",
+   "spatial audio",
+   "headphones bluetooth",
+   "mchose v9"
+  ],
+  "trapPhrases": [
+   "noise cancelling",
+   "wireless bluetooth",
+   "bluetooth headset",
+   "sport noise",
+   "hifi bass",
+   "bluetooth earphones"
+  ],
+  "topReal": [
+   "5479 · UGREEN Studio Pro 48dB ANC Wireless Headphones Over Ear Bluetooth Earphones Active Noise C",
+   "4827 · Original MCHOSE V9 PRO Music Esports Gaming Headphones 3-mode Wireless Noise Reduction Mic",
+   "3760 · Lenovo HD200 Bluetooth Earphones Over-ear Foldable Computer Wireless Headphones Noise Canc",
+   "3596 · HAYLOU S40 ANC Wireless Headphone 50dB Noise Canceling Hi-Res 3D Spatial Audio Earphone wi",
+   "2814 · MCHOSE V9 Pro 2 E-sports  Wireless Gaming Headset 4-Mode THX Spatial Audio 53mm Driver Ove",
+   "2596 · Lenovo TA210 Bluetooth Wireless Headphones Built In Microphone Charging Port Noise Isolati"
+  ],
+  "topTraps": [
+   "50772 · Earphone Clip Wireless Bluetooth Headphone Bone Conduction Headset High Quality TWS Auricu",
+   "44360 · KZ EDX PRO X Dynamic Drive Earphone HIFI Bass Music Earbud Sport Noise Cancelling Headset ",
+   "27164 · KZ EDX PRO Dynamic Earphones HIFI Bass Earbuds In Ear Monitor Sport Noise Cancelling Heads",
+   "27061 · X15 TWS Wireless Bluetooth Headset LED Display Gamer Earbuds with Mic Wireless Headphones ",
+   "25401 · KZ EDX PRO X IEM Earphones Dynamic Drive HiFi Deep Bass Sound Earbud Sport Music Noise Can"
+  ],
+  "categories": [
+   "Portable Audio & Video (100000306): 28",
+   "Games & Accessories (100000310): 1"
+  ],
+  "hebrew": [
+   "אוזניות",
+   "אלחוטיות",
+   "עם",
+   "רעשים",
+   "בלוטות'",
+   "מיקרופון",
+   "ביטול",
+   "מעל"
+  ]
+ },
+ {
+  "he": "אוזניות של מותג (Soundcore / QCY / Baseus)",
+  "en": [
+   "soundcore earbuds",
+   "QCY earbuds",
+   "baseus earbuds"
+  ],
+  "counts": {
+   "pool": 90,
+   "real": 75,
+   "close": 0
+  },
+  "clean": [
+   {
+    "w": "soundcore earbuds",
+    "real": 2,
+    "of": 20
+   },
+   {
+    "w": "QCY earbuds",
+    "real": 14,
+    "of": 20
+   },
+   {
+    "w": "baseus earbuds",
+    "real": 13,
+    "of": 20
+   }
+  ],
+  "phrases": [
+   "bluetooth 6.0",
+   "wireless earphones",
+   "wireless earbuds",
+   "earbuds bluetooth",
+   "open ear",
+   "earphones bluetooth",
+   "hi res",
+   "ear buds",
+   "4 mics",
+   "anc wireless"
+  ],
+  "trapPhrases": [
+   "anker soundcore",
+   "earbuds case",
+   "airpods pro",
+   "case dustproof",
+   "protective cover",
+   "protective cover shockproof"
+  ],
+  "topReal": [
+   "18007 · Baseus Bass EP10 NC -43dB Noise Cancelling ANC True Wireless Earbuds Bluetooth 6.0 In-Ear ",
+   "14175 · Baseus Bowie MC2 AIR Clip-on TWS Earbuds Ear Clips Wireless Earphones Bluetooth 6.0   Open",
+   "13394 · Baseus EP10 Pro ANC Earbuds Wireless Bluetooth 6.0 Earphones 50dB Realtime Adaptive Headph",
+   "11272 · Baseus BC1 Ear Clip Earbuds Open Ear Wireless Earphones Bluetooth 6.0 Clip On Sports Headp",
+   "11003 · Baseus BS2 Lite 2025 Wireless Earbuds Semi In Ear Long Battery Life Ultra Mini for iPhone ",
+   "10537 · Baseus BC1 Ear Clip Earbuds Open Ear Wireless Earphones Bluetooth 6.0 Clip On Sports Headp"
+  ],
+  "topTraps": [
+   "2148 · Baseus 3 in 1 Magnetic Wireless Charger Qi2.2 25W Fast Charging For iPhone 17 16 15 14 App",
+   "1841 · Baseus H19 Wired Earphones 6D Stereo Bass Headphone In-Ear 3.5mm Jack Headset with MIC for",
+   "1609 · Baseus H17 3.5mm Wired Earphone with Microphone Wire-controlled in-ear Headphone For Music",
+   "1582 · Baseus H19 Wired Earphones 6D Stereo Bass Headphone In-Ear 3.5mm Jack Headset with MIC for",
+   "1558 · Baseus H17 3.5mm Wired Earphone with Microphone Wire-controlled in-ear Headphone For Music"
+  ],
+  "categories": [
+   "Portable Audio & Video (100000306): 75"
+  ],
+  "hebrew": [
+   "אוזניות",
+   "אלחוטיות",
+   "עם",
+   "מיקרופונים",
+   "שעות",
+   "רעש",
+   "ביטול",
+   "ספורט"
+  ]
+ },
+ {
+  "he": "רמקול בלוטות'",
+  "en": [
+   "bluetooth speaker",
+   "portable speaker waterproof",
+   "wireless speaker bass"
+  ],
+  "counts": {
+   "pool": 90,
+   "real": 56,
+   "close": 9
+  },
+  "clean": [
+   {
+    "w": "bluetooth speaker",
+    "real": 11,
+    "of": 20
+   },
+   {
+    "w": "portable speaker waterproof",
+    "real": 15,
+    "of": 20
+   },
+   {
+    "w": "wireless speaker bass",
+    "real": 3,
+    "of": 20
+   }
+  ],
+  "phrases": [
+   "bluetooth speaker",
+   "sound box",
+   "portable bluetooth",
+   "caixa de",
+   "de som",
+   "suction cup",
+   "wireless bluetooth",
+   "speaker portable",
+   "portable wireless",
+   "radio fm"
+  ],
+  "trapPhrases": [
+   "bluetooth 5.4",
+   "bluetooth 5.3",
+   "bluetooth adapter",
+   "usb bluetooth",
+   "hifi stereo",
+   "music player"
+  ],
+  "topReal": [
+   "31763 · Portable Speakers Outdoor Bluetooth 5.0 Mini Oxford Loudspeaker Wireless Column 3D Stereo ",
+   "28479 · Portable LED Bluetooth Speaker New Mini Bathroom Waterproof Large Suction Cup Speaker Wire",
+   "26686 · Portable Wireless Bluetooth Speaker LED Light IPX4 Waterproof Loudspeaker Outdoor Bathroom",
+   "10308 · Ortizan X8 Pro Bluetooth Speaker Portable with 40W Stereo Sound,Rich Bass,IPX7 Waterproof,",
+   "7493 · Ortizan Bluetooth Speakers 40W Enhanced Bass Portable Outdoor Wireless Speaker 30Hrs IP7 W",
+   "4667 · Portable Wireless Bluetooth Speaker Blutooth Music Sound Box For Caixa De Som Blootooth Su"
+  ],
+  "topTraps": [
+   "10877 · USB Bluetooth Adapter for Pc Usb Bluetooth 5.4/ 5.3/ 5.1/ 5.0 Dongle Receiver for Speaker ",
+   "9923 · 1-2 Ohrhörer Drahtlose Bluetooth 5.4 Kopfhörer Gaming Sports Headset HiFi Stereo Geräuschr",
+   "6645 · Essager USB Bluetooth 5.0 Receiver Aux Bluetooth Adapter For Car 3.5mm Jack Speaker Auto H",
+   "5964 · Bluetooth 6.0 Audio Receiver USB U-Disk Music Wireless Adapter With HD Mic Antenna 3.5mm A",
+   "5317 · Kebidumei Motorcycle Helmet Headset Wireless Hands-free Call Kit Bluetooth 5.3 Waterproof "
+  ],
+  "categories": [
+   "Portable Audio & Video (100000306): 50",
+   "Smart Public Safety Systems (202245002): 2",
+   "Car Electronics (200000285): 2"
+  ],
+  "hebrew": [
+   "רמקול",
+   "נייד",
+   "אלחוטי",
+   "למים",
+   "עמיד",
+   "עם",
+   "סטריאו",
+   "רמקולים"
+  ]
+ },
+ {
+  "he": "מקרן",
+  "en": [
+   "portable projector",
+   "mini projector",
+   "4k projector home"
+  ],
+  "counts": {
+   "pool": 90,
+   "real": 18,
+   "close": 15
+  },
+  "clean": [
+   {
+    "w": "portable projector",
+    "real": 5,
+    "of": 20
+   },
+   {
+    "w": "mini projector",
+    "real": 2,
+    "of": 20
+   },
+   {
+    "w": "4k projector home",
+    "real": 4,
+    "of": 20
+   }
+  ],
+  "phrases": [
+   "android 14",
+   "home theater",
+   "1280 720p",
+   "outdoor portable",
+   "full hd",
+   "wifi6 bt5.4",
+   "home cinema",
+   "magcubic 8k",
+   "projector 4k",
+   "hd projector"
+  ],
+  "trapPhrases": [
+   "hdmi compatible",
+   "projector screen",
+   "video audio",
+   "16 9",
+   "male female",
+   "laptop tv"
+  ],
+  "topReal": [
+   "10729 · 2026 New HY300 Projector 4K Android 11 Wifi6 290ANSI Allwinner H713 BT5.0 1080P 1280*720P ",
+   "10159 · Magcubic 8K Wifi6 Projector 290ANSI Android 14 Dual WIFI Allwinner H726 BT5.4 1280*720P Ho",
+   "4870 · Magcubic Android 14 Native 1080P 8K Projector HY320Pro-A Full HD Projector Manual Focus Po",
+   "4127 · 2026 Mini Projector 1080P Portable Home Theater Projector Wireless Screen Mirroring Blueto",
+   "3481 · Magcubic 8K HY300 Pro + Projector Built in 5W Speaker 1280*720P Android 14 8000 Lumens Wif",
+   "3342 · Magcubic 8K Wifi6 Projector 290ANSI Android 14 Dual WIFI Allwinner H726 BT5.4 1280*720P Ho"
+  ],
+  "topTraps": [
+   "9087 · 4K DisplayPort to HDMI-compatible  Adapter Cable 1080P DP to HDMI-compatible Video Audio C",
+   "6556 · 1.8M DP To HDMI-compatible Cable 4k DisplayPort To HD Adapter Male To Female DisplayPort T",
+   "5444 · 1.8M DP To HDMI-compatible Cable 4k DisplayPort To HD Adapter Male To Female DisplayPort T",
+   "4282 · Vention Jack 3.5 Aux Extension Cable for Car Laptop Mini PC TV Xiaomi Huawei Stereo 3.5 mm",
+   "3908 · UGOURD HDMI2.1 Cable Adapter mini micro hdmi to HDMI 2.1 Converter 48Gpbs 8K60HZ 4K120HZ f"
+  ],
+  "categories": [
+   "Home Audio & Video (100000308): 18"
+  ],
+  "hebrew": [
+   "מקרן",
+   "נייד",
+   "אנדרואיד",
+   "ביתי",
+   "קולנוע",
+   "עם",
+   "חיצוני",
+   "ב-"
+  ]
+ },
+ {
+  "he": "שעון חכם",
+  "en": [
+   "smart watch",
+   "smartwatch bluetooth call",
+   "fitness tracker"
+  ],
+  "counts": {
+   "pool": 90,
+   "real": 37,
+   "close": 3
+  },
+  "clean": [
+   {
+    "w": "smart watch",
+    "real": 7,
+    "of": 20
+   },
+   {
+    "w": "smartwatch bluetooth call",
+    "real": 6,
+    "of": 20
+   },
+   {
+    "w": "fitness tracker",
+    "real": 11,
+    "of": 20
+   }
+  ],
+  "phrases": [
+   "smart watch",
+   "bluetooth call",
+   "watch men",
+   "men women",
+   "sleep monitor",
+   "fitness sport",
+   "sports fitness",
+   "women men",
+   "screen bluetooth",
+   "android ios"
+  ],
+  "trapPhrases": [
+   "apple watch",
+   "7 6",
+   "6 5",
+   "5 4",
+   "8 7",
+   "8 7 6"
+  ],
+  "topReal": [
+   "17015 · Smart Watch For Women Men Wristwatch Bluetooth Connected Phone Player Music Fitness Sport ",
+   "10609 · New Smart Watch For Men Wristwatch Women Fitness Sport Bracelet Bluetooth Connected Phone ",
+   "9153 · Men Smart Watches Color Screen Bluetooth Woman Fitness Sport Bracelet Health Sleep Monitor",
+   "8769 · Smart Watch For Women Men Wristwatch Bluetooth Connected Phone Player Music Fitness Sport ",
+   "8162 · New Zeblaze Btalk 3 PRO Smart Watch, 1.43\" AMOLED Display, Bluetooth Call, Health & Fitnes",
+   "6645 · Multifunctional Smart Watch Men Women Bluetooth Connected Phone Music Player Fitness Sport"
+  ],
+  "topTraps": [
+   "26267 · Silicone Band For Apple Watch strap 44mm 45mm 40mm 41mm 42-46mm 49mm sport bracelet iwatch",
+   "16544 · Silicone Band For Apple Watch strap 44mm 45mm 40mm 41mm 42-46mm 49mm sport bracelet iwatch",
+   "11875 · Glass+Cover For Apple Watch case 9 8 7 6 SE 5 iWatch Accessorie Screen Protector Apple wat",
+   "11442 · Milanese Loop Band For Apple Watch Strap 46mm 44mm 45mm 40mm 42mm 41mm 49mm Bracelet iWatc",
+   "11263 · For Samsung Galaxy Watch 7/6/6 Classic/5/5 Pro/4/4 Classic Chargers USB-C Charger Smart Wa"
+  ],
+  "categories": [
+   "Smart Electronics (200003803): 31",
+   "Women's Watches (200362145): 3",
+   "Men's Watches (200362146): 2"
+  ],
+  "hebrew": [
+   "שעון",
+   "חכם",
+   "ספורט",
+   "לגברים",
+   "חדש",
+   "כושר",
+   "מסך",
+   "עם"
+  ]
+ },
+ {
+  "he": "מצלמת אקסטרים",
+  "en": [
+   "action camera",
+   "4k action camera waterproof",
+   "sports camera"
+  ],
+  "counts": {
+   "pool": 90,
+   "real": 18,
+   "close": 4
+  },
+  "clean": [
+   {
+    "w": "action camera",
+    "real": 2,
+    "of": 20
+   },
+   {
+    "w": "4k action camera waterproof",
+    "real": 2,
+    "of": 20
+   },
+   {
+    "w": "sports camera",
+    "real": 9,
+    "of": 20
+   }
+  ],
+  "phrases": [
+   "video recording",
+   "camera helmet",
+   "outdoor sports",
+   "wifi action",
+   "30m waterproof",
+   "inch touch",
+   "touch screen",
+   "underwater waterproof",
+   "helmet motorcycle",
+   "motorcycle bike"
+  ],
+  "trapPhrases": [
+   "action camera",
+   "gopro hero",
+   "12 11",
+   "camera accessories",
+   "11 10",
+   "10 9"
+  ],
+  "topReal": [
+   "3345 · 1080P/4K HD Motorcycle Mini Recorder Finger WIFI Action Camera Lightweight POV Motorcycle ",
+   "2937 · SJCAM C100 Plus Action Camera 4K 30M Waterproof 2.4G WiFi Action Sport action cam EIS bicy",
+   "2309 · 4K Ultra HD Action Camera 3MP 900mAh Underwater Waterproof Case Outdoor Sports Helmet Vide",
+   "2300 · 1080P/4K HD Motorcycle Mini Recorder Finger WIFI Action Camera Lightweight POV Motorcycle ",
+   "1866 · SJCAM C100 Plus Action Camera 4K 30M Waterproof 2.4G WiFi Action Sport action cam EIS bicy",
+   "1760 · Mini 4K Pocket Magnetic POV Vlog Cam Portable Body Chest Recorder Wireless WiFi Waterproof"
+  ],
+  "topTraps": [
+   "6113 · Action Camera Accessories Kit Head Strap Chest Strap Mount Adjustable Holder for GoPro Pho",
+   "6033 · Universal 360° Rotating Suction Cup Mount for Action Camera, Car DVR on Windshield - Secur",
+   "5819 · Helmet Chin Mount Strap For Dji Action 6 5Pro GoPro Hero 13 12 11 Motorcycle Helmet Chin S",
+   "5667 · MEUYAG Selfie Stick Tripod with 1708mm Long Monopod Fill Light, Bluetooth Remote, 360° Rot",
+   "5525 · Motorcycle Helmet Chin Strap Mount Holder for GoPro Hero 13 12 11 10 9 8 Insta360 AKASO SJ"
+  ],
+  "categories": [
+   "Camera & Photo (100000305): 18"
+  ],
+  "hebrew": [
+   "מצלמת",
+   "ספורט",
+   "וידאו",
+   "עם",
+   "מיני",
+   "פעולה",
+   "עמידה",
+   "במים"
+  ]
+ },
+ {
+  "he": "קונסולת משחקים",
+  "en": [
+   "handheld game console",
+   "retro game console",
+   "video game stick"
+  ],
+  "counts": {
+   "pool": 90,
+   "real": 53,
+   "close": 9
+  },
+  "clean": [
+   {
+    "w": "handheld game console",
+    "real": 13,
+    "of": 20
+   },
+   {
+    "w": "retro game console",
+    "real": 14,
+    "of": 20
+   },
+   {
+    "w": "video game stick",
+    "real": 5,
+    "of": 20
+   }
+  ],
+  "phrases": [
+   "game console",
+   "handheld game",
+   "video game",
+   "game player",
+   "ips screen",
+   "retro handheld",
+   "retro video",
+   "linux system",
+   "portable retro",
+   "game stick"
+  ],
+  "trapPhrases": [
+   "protective case",
+   "game consoles",
+   "game console accessories",
+   "console accessories",
+   "retro game consoles",
+   "eva anti"
+  ],
+  "topReal": [
+   "6875 · MINI Games Handheld Game Players Portable Retro Video Console Boy 8 Bit 3.0 Inch Color LCD",
+   "6081 · ANBERNIC RG40XX H Handheld Game Console Linux 64-bit System 4.0 inch IPS 3200mAh Retro Vid",
+   "3708 · AYN Odin 3 Android Handheld 6'' 1080p AMOLED Screen Gaming Console Handheld",
+   "3683 · Retro Handheld Games Console Built-in 400 Video Games Portable Gaming Player with 2.4 Inch",
+   "3039 · Classic Retro Mini Handheld Game Console for Kids - Preloaded 500+ Built-in Arcade Games, ",
+   "2540 · G5 MINI Retro Pocket Handheld Game Console Color LCD Screen 8‑Bit Portable Video Game Play"
+  ],
+  "topTraps": [
+   "7552 · 5V Power Charge Convert Type-C to DC For PSP 1000 2000 3000 Handheld Game Console Video Ga",
+   "5336 · RetroScaler2x AV to HDMI® Converter and Line-doubler For Retro Game Consoles PS2 N64 NES D",
+   "5311 · RetroScaler2x AV to HDMI® Converter and Line-doubler For Retro Game Consoles PS2 N64 NES D",
+   "2602 · Hot Switch 2 Matte Hard Shell Protective Case Ditto Pattern For Ns 2 Joy Con Handheld Game",
+   "2218 · 2026 Fxpak Pro Flash Card Game Cartridge 5200 Games in 1 for SNES SFC 16-bit Retro Game Co"
+  ],
+  "categories": [
+   "Games & Accessories (100000310): 53"
+  ],
+  "hebrew": [
+   "קונסולת",
+   "משחקים",
+   "ניידת",
+   "רטרו",
+   "מסך",
+   "וידאו",
+   "אינץ'",
+   "נייד"
+  ]
+ },
+ {
+  "he": "מיקרופון",
+  "en": [
+   "wireless lavalier microphone",
+   "karaoke microphone bluetooth",
+   "usb microphone"
+  ],
+  "counts": {
+   "pool": 90,
+   "real": 48,
+   "close": 10
+  },
+  "clean": [
+   {
+    "w": "wireless lavalier microphone",
+    "real": 16,
+    "of": 20
+   },
+   {
+    "w": "karaoke microphone bluetooth",
+    "real": 1,
+    "of": 20
+   },
+   {
+    "w": "usb microphone",
+    "real": 5,
+    "of": 20
+   }
+  ],
+  "phrases": [
+   "wireless lavalier",
+   "lavalier microphone",
+   "video recording",
+   "iphone android",
+   "mic iphone",
+   "type c",
+   "audio video",
+   "noise reduction",
+   "lapel microphone",
+   "live streaming"
+  ],
+  "trapPhrases": [
+   "wireless bluetooth",
+   "bluetooth earphones",
+   "wireless bluetooth earphones",
+   "wireless headphones",
+   "touch control",
+   "wireless earbuds"
+  ],
+  "topReal": [
+   "27809 · Type-C Port Professional Wireless Lavalier Microphone for Smartphones, Computers, Tablets,",
+   "16667 · Wireless Lavalier Lapel Microphone for iPhone iPad Mini Video Recording Mic for Interview ",
+   "16332 · Wireless Lavalier Microphone With Windproof Cover Audio Video Recording Mini Mic For iPhon",
+   "16111 · Type-C Port Professional Wireless Lavalier Microphone for Smartphones, Computers and Camer",
+   "14190 · FIFINE USB/XLR Dynamic Microphone with RGB Control/Headphone jack/Mute,MIC for PC Gaming R",
+   "10311 · FIFINE USB/XLR Dynamic Microphone with Shock Mount,Touch-mute,Headphone Jack&Volume Contro"
+  ],
+  "topTraps": [
+   "29132 · Lenovo LP40 Pro Bluetooth Earbuds Deep Bass Sound Touch Operation IPX5 Waterproof Wireless",
+   "20684 · Waterproof Wireless Bluetooth Earphones Noise Isolating Headsets With Microphone LED Displ",
+   "19226 · M10 Bluetooth Earphones Handfree LED Dispay Headphones Bluetooth HiFi Stereo Music Wireles",
+   "18763 · E6S Wireless Bluetooth Earphones TWS Bluetooth Headset Wireless Earbuds Noise Cancelling E",
+   "17118 · M10 TWS Wireless Sports Earbuds 9D Surround Stereo Bluetooth Headphones with Digital LED P"
+  ],
+  "categories": [
+   "Portable Audio & Video (100000306): 45",
+   "Portable Lighting (390503): 1",
+   "Mobile Phone Parts (201084002): 1"
+  ],
+  "hebrew": [
+   "מיקרופון",
+   "עם",
+   "אלחוטי",
+   "להקלטת",
+   "לאייפון",
+   "דש",
+   "חיבור",
+   "מיני"
+  ]
+ },
+ {
+  "he": "רחפן",
+  "en": [
+   "drone with camera",
+   "mini drone",
+   "fpv drone"
+  ],
+  "counts": {
+   "pool": 90,
+   "real": 11,
+   "close": 4
+  },
+  "clean": [
+   {
+    "w": "drone with camera",
+    "real": 3,
+    "of": 20
+   },
+   {
+    "w": "mini drone",
+    "real": 4,
+    "of": 20
+   },
+   {
+    "w": "fpv drone",
+    "real": 1,
+    "of": 20
+   }
+  ],
+  "phrases": [
+   "aerial photography",
+   "obstacle avoidance",
+   "mini folding",
+   "drone aerial",
+   "safe fall",
+   "fall resistant",
+   "rechargeable mini",
+   "mini rc",
+   "mini drone",
+   "camera wifi"
+  ],
+  "trapPhrases": [
+   "rc fpv",
+   "memory card",
+   "fpv drone",
+   "fpv racing",
+   "tf card",
+   "racing drone"
+  ],
+  "topReal": [
+   "11314 · Mini Induction Hover Drone Rechargeable Flying Helicopter Safe Fall-Resistant Toy Gift for",
+   "11042 · Rechargeable Mini RC Drone Remote Safe Fall-resistant RC Helicopters Drone Children Toys w",
+   "2153 · 2025New GT3 MAX Drone 8K HD 4.3\" Remote Control Headless Mode Helicopter 360° Flip Quadcop",
+   "1977 · K04 Mini Folding Storage Aircraft Mini Drone Aerial Photography High Definition Explosive ",
+   "1787 · E99 PRO Professional RC Helicopter Quadcopter With Flash Dual HD Camera WiFi Obstacle Avoi",
+   "1768 · E99Pro HD Professional 4K Aerial Photography Drone Dual Camera WIFI FPV Quadcopter Obstacl"
+  ],
+  "topTraps": [
+   "10110 · Motorcycle Light Drone Strobe Light 7 Color Mini USB LED Anti-Collision Bike Aircraft Nigh",
+   "8847 · Motorcycle Light Drone Strobe Light 7 Color Mini USB LED Anti-Collision Bike Aircraft Nigh",
+   "8072 · High-speed Memory Card 1GB 2GB 4GB 8GB 16GB 32GB 64GB 128GB Mini TF Card Is Used to Monito",
+   "8072 · High-speed Memory Card 1GB 2GB 4GB 8GB 16GB 32GB 64GB 128GB Mini TF Card Is Used to Monito",
+   "4017 · 10 Categories High-speed Memory Card 64MB 128MB 256MB 512MB SD Card Mini TF Card Is Used t"
+  ],
+  "categories": [
+   "Camera & Photo (100000305): 7",
+   "Remote Control Toys (200001385): 4"
+  ],
+  "hebrew": [
+   "רחפן",
+   "מיני",
+   "עם",
+   "מסוק",
+   "רחוק",
+   "לילדים",
+   "נטען",
+   "צעצוע"
+  ]
+ },
+ {
+  "he": "סטרימר לטלוויזיה",
+  "en": [
+   "android tv box",
+   "tv stick",
+   "smart tv box 4k"
+  ],
+  "counts": {
+   "pool": 90,
+   "real": 33,
+   "close": 0
+  },
+  "clean": [
+   {
+    "w": "android tv box",
+    "real": 10,
+    "of": 20
+   },
+   {
+    "w": "tv stick",
+    "real": 4,
+    "of": 20
+   },
+   {
+    "w": "smart tv box 4k",
+    "real": 5,
+    "of": 20
+   }
+  ],
+  "phrases": [
+   "media player",
+   "smart tv box",
+   "quad core",
+   "top box",
+   "google assistant",
+   "home theater",
+   "dual ui",
+   "allwinner h313",
+   "ultra hd",
+   "5g wifi6"
+  ],
+  "trapPhrases": [
+   "remote control",
+   "android tv",
+   "android tv box",
+   "wireless keyboard",
+   "air mouse",
+   "transmitter receiver"
+  ],
+  "topReal": [
+   "6106 · HTMCK 2026 New RK3518 Android TV Box , WiFi6 Bluetooth5.4 Dual UI 8K Ultra HD Smart Media ",
+   "4920 · HOT 2024 Mortal T1 Smart Home Theater TV Box  Bluetooth Google Assistant Android13 Allwinn",
+   "4817 · Android16 Smart Home Theater TV Box AllwinnerH313 Google Assistant Netflix Streaming Bluet",
+   "4817 · Android16 Smart Home Theater TV Box AllwinnerH313 Google Assistant Netflix Streaming Bluet",
+   "4637 · Onn 4K Android 13 Smart TV Box 4K Quad Core Set-Top Box 5G Connectivity 8GB 128G Voice Rem",
+   "3410 · Tanix TX5 Android 14 TV Box Quad Core Amlogic S905Y5 2.4G 5G Wifi BT 4K HDR 3D Media Playe"
+  ],
+  "topTraps": [
+   "6134 · 2.4G Air Mouse with Touchpad Keyboard i8 Arabic French Spanish Russian Backlit Mini Wirele",
+   "5306 · Glow In The Dark Silicone Remote Protective Cover Anti-Drop Dustproof Case Fit 4K MAX 3rd ",
+   "4713 · Hagibis Wireless USB C Transmitter and Receiver Kit HDMI Video Extender Mirroring Dongle f",
+   "4346 · Creative Gift USB Flash Drive 128GB 64GB Plastic Memory Stick 32GB 16G Black Pen Drive 8G ",
+   "4336 · 2.4G Air Mouse with Touchpad Keyboard i8 Arabic French Spanish Russian Backlit Mini Wirele"
+  ],
+  "categories": [
+   "Home Audio & Video (100000308): 33"
+  ],
+  "hebrew": [
+   "טלוויזיה",
+   "אנדרואיד",
+   "מדיה",
+   "עם",
+   "נגן",
+   "מעבד",
+   "כפול",
+   "חכם"
+  ]
+ },
+ {
+  "he": "מצלמה דיגיטלית",
+  "en": [
+   "digital camera",
+   "kids camera",
+   "vlog camera"
+  ],
+  "counts": {
+   "pool": 90,
+   "real": 17,
+   "close": 4
+  },
+  "clean": [
+   {
+    "w": "digital camera",
+    "real": 6,
+    "of": 20
+   },
+   {
+    "w": "kids camera",
+    "real": 3,
+    "of": 20
+   },
+   {
+    "w": "vlog camera",
+    "real": 0,
+    "of": 20
+   }
+  ],
+  "phrases": [
+   "video recorder",
+   "small camcorder",
+   "camcorder video",
+   "hd video",
+   "keychain camera",
+   "camera retro",
+   "retro support",
+   "support memory",
+   "very small",
+   "camera photography"
+  ],
+  "trapPhrases": [
+   "sd card",
+   "32gb 64gb",
+   "tf card",
+   "thermal paper",
+   "paper replacement",
+   "8gb 16gb"
+  ],
+  "topReal": [
+   "6247 · Mini Digital Camera 0.96 Inch Keychain Camera Retro Support Memory Card 1080P Very Small C",
+   "4277 · Ourlife Digital Camera 0.96 Inch Keychain Camera Retro Support Memory Card 1080P Very Smal",
+   "4171 · Ourlife Digital Camera 180° Flip Screen Selfile Keychain Camera Retro Support Memory Card ",
+   "3609 · Digital Children Camera For Photography Mini Printer Portable Thermal Instant Print Photo ",
+   "3586 · Kids Instant Camera Gift Set with 32GB Memory Card Color Pencil Dual Camera Flashlight - P",
+   "3449 · Digital Children Camera For Photography Mini Printer Portable Thermal Instant Print Photo "
+  ],
+  "topTraps": [
+   "8072 · High-speed Memory Card 1GB 2GB 4GB 8GB 16GB 32GB 64GB 128GB Mini TF Card Is Used to Monito",
+   "7816 · RP01-B Heavy Duty Metal Alloy Light Stand 160cm Tripod for Photo Studio Softbox Video Flas",
+   "7680 · Car Camera DVR Night Vision Video Recorder Built-In Wi-Fi Support GPS 24H Parking Dash Cam",
+   "7633 · RP01-B Heavy Duty Metal Alloy Light Stand 160cm Tripod for Photo Studio Softbox Video Flas",
+   "5872 · Dash Cam 4K UHD Recording Car Camera DVR Night Vision Video Recorder Built-In Wi-Fi Suppor"
+  ],
+  "categories": [
+   "Camera & Photo (100000305): 10",
+   "Electronic Toys (200001388): 6",
+   "Festive & Party Supplies (100001824): 1"
+  ],
+  "hebrew": [
+   "דיגיטלית",
+   "מצלמת",
+   "וידאו",
+   "עם",
+   "מיני",
+   "מיידית",
+   "מצלמה",
+   "מחזיק"
+  ]
+ }
+]

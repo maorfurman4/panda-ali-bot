@@ -43,7 +43,7 @@ export const slangHints = (text) => SLANG.filter((s) => s.re.test(text)).map((s)
 
 // Category guides (guides/<AliExpress category id>.json, built from data with Claude, owner-reviewed, 2026-11-03): how sellers
 // title each kind of item, the words that bring other products, what to check. A guide joins the understanding request when
-// one of its Hebrew item words is in the request (free, no extra call), and its trap words help the gatekeeper.
+// one of its Hebrew item words is in the request (free, no extra call).
 const heWord = (w) => new RegExp(`(?<![א-ת])[ולהבמשכ]?${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![א-ת])`);
 export function createGuides(list) {
   const guides = list.map((g) => ({ ...g, res: (g.he_words ?? []).map((w) => ({ w, re: heWord(w) })) }));
@@ -941,9 +941,9 @@ const SCREEN_SCHEMA = { type: "object", properties: { unrelated: { type: "array"
 export function createScreener({ fetch = globalThis.fetch, env = process.env, onUsage = () => {} } = {}) {
   return async function screenPool(request, products) {
     if (!products.length || !env.OPENAI_API_KEY) return null;
-    const g = guides.byId(request.category) ?? guides.forText(request.he ?? "");
-    const traps = g?.traps?.length ? `\nOften in this category's results but another product: ${g.traps.join("; ")}` : "";
-    const content = `Request: "${clean(request.he, 80)}" (${clean(request.en, 100)})${traps}\nProducts:\n${products.map((p, i) => `${i}. ${clean(p.product_title, 100)}`).join("\n")}`;
+    // The guide's trap list is not given here: with it the gatekeeper left out half the real speakers and earbuds
+    // (68 -> 35 products, owner's electronics test 2026-11-03).
+    const content = `Request: "${clean(request.he, 80)}" (${clean(request.en, 100)})\nProducts:\n${products.map((p, i) => `${i}. ${clean(p.product_title, 100)}`).join("\n")}`;
     try {
       const out = await requestJson({ fetch, env, model: env.OPENAI_MODEL || DEFAULT_MODEL, instructions: SCREEN_SYSTEM, content, name: "screen_pool", schema: SCREEN_SCHEMA, onUsage, temperature: 0 });
       const drop = new Set((Array.isArray(out?.unrelated) ? out.unrelated : []).filter((i) => Number.isInteger(i) && i >= 0 && i < products.length));

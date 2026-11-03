@@ -1,0 +1,20 @@
+{
+ "id": 44,
+ "name": "Consumer Electronics",
+ "he_name": "מוצרי אלקטרוניקה",
+ "searches": ["אוזניות אנקר ליברטי פרו", "רמקול בלוטות' עמיד במים", "מקרן נייד"],
+ "items": [
+  { "he": "אוזניות אלחוטיות", "en": ["wireless earbuds", "TWS bluetooth earbuds", "noise cancelling earbuds"] },
+  { "he": "אוזניות קשת", "en": ["over ear headphones bluetooth", "wireless headphones over ear", "noise cancelling headphones"] },
+  { "he": "אוזניות של מותג (Soundcore / QCY / Baseus)", "en": ["soundcore earbuds", "QCY earbuds", "baseus earbuds"] },
+  { "he": "רמקול בלוטות'", "en": ["bluetooth speaker", "portable speaker waterproof", "wireless speaker bass"] },
+  { "he": "מקרן", "en": ["portable projector", "mini projector", "4k projector home"] },
+  { "he": "שעון חכם", "en": ["smart watch", "smartwatch bluetooth call", "fitness tracker"] },
+  { "he": "מצלמת אקסטרים", "en": ["action camera", "4k action camera waterproof", "sports camera"] },
+  { "he": "קונסולת משחקים", "en": ["handheld game console", "retro game console", "video game stick"] },
+  { "he": "מיקרופון", "en": ["wireless lavalier microphone", "karaoke microphone bluetooth", "usb microphone"] },
+  { "he": "רחפן", "en": ["drone with camera", "mini drone", "fpv drone"] },
+  { "he": "סטרימר לטלוויזיה", "en": ["android tv box", "tv stick", "smart tv box 4k"] },
+  { "he": "מצלמה דיגיטלית", "en": ["digital camera", "kids camera", "vlog camera"] }
+ ]
+}
