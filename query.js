@@ -96,7 +96,9 @@ const SYSTEM = `You turn a shopping request from an Israeli Telegram group (Hebr
 - looks_like = one short English sentence on what the item physically looks like, and what it is NOT (the look-alikes a
   search returns): "קשת לשיער" -> "a rigid C-shaped hoop worn over the top of the head; not an elastic hair tie, scrunchie or
   soft fabric band". When the words cover two products (a car freshener or a car air purifier), it describes both. It tells
-  the later product check what to accept, so it never excludes what terms_en or alt_en names. null only when there is
+  the later product check what to accept, so it never excludes what terms_en or alt_en names, and it never names a detail
+  only some versions have: "tiny LEDs" left out COB LED strips (one continuous line of light), which are LED strips too
+  (owner's audit, 2026-11-03). null only when there is
   nothing to confuse it with.
 - brands_en = up to 2 well-known brands shoppers trust for quality that make this kind of item on AliExpress ("מטען לרכב" ->
   ["Baseus", "Ugreen"], "אוזניות אלחוטיות" -> ["QCY", "Soundcore"]), searched too so strong brand items aren't buried under
