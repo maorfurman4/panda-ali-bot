@@ -574,3 +574,13 @@ test("slang: a known Israeli word adds its meaning to the request; whole words o
   await createUnderstander({ fetch, env: ENV })("מגב לרצפה");
   assert.match(bodies[0].input[0].content, /^מגב לרצפה\n\nNote: "מגב" \(Israeli usage\) = floor squeegee/);
 });
+
+test("category guides: a guide is picked by its Hebrew item words (longest wins), whole words only", async () => {
+  const { createGuides } = await import("../query.js");
+  const g = createGuides([{ id: 44, name: "Consumer Electronics", he_words: ["אוזניות", "רמקול"], text: "x" }, { id: 34, name: "Automobiles", he_words: ["מטען לרכב"], text: "y" }, { id: 509, name: "Phones", he_words: ["מטען"], text: "z" }]);
+  assert.equal(g.forText("חפש לי אוזניות אלחוטיות").id, 44);
+  assert.equal(g.forText("מטען לרכב מהיר").id, 34, "the longer match wins");
+  assert.equal(g.forText("מטען מהיר").id, 509);
+  assert.equal(g.forText("רמקולית"), null, "whole words only");
+  assert.equal(g.byId(34).name, "Automobiles");
+});

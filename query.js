@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 // AI query understanding with OpenAI (Responses API): fixes typos, turns Hebrew into AliExpress English keywords,
 // extracts a shekel price cap, or asks to clarify. Fail-open: any problem returns null and the caller
 // searches the raw query. Only the query text is sent — never user/chat IDs, names or other messages.
@@ -40,6 +40,26 @@ const CACHE_TTL_MS = 24 * 60 * 60_000;
 const SLANG = Object.entries(JSON.parse(readFileSync(new URL("./slang.json", import.meta.url), "utf8"))).filter(([k]) => !k.startsWith("_"))
   .map(([he, en]) => ({ he, en, re: new RegExp(`(?<![א-ת])[ולהבמשכ]?${he.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![א-ת])`) }));
 export const slangHints = (text) => SLANG.filter((s) => s.re.test(text)).map((s) => `"${s.he}" (Israeli usage) = ${s.en}`);
+
+// Category guides (guides/<AliExpress category id>.json, built from data with Claude, owner-reviewed, 2026-11-03): how sellers
+// title each kind of item, the words that bring other products, what to check. A guide joins the understanding request when
+// one of its Hebrew item words is in the request (free, no extra call), and its trap words help the gatekeeper.
+const heWord = (w) => new RegExp(`(?<![א-ת])[ולהבמשכ]?${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![א-ת])`);
+export function createGuides(list) {
+  const guides = list.map((g) => ({ ...g, res: (g.he_words ?? []).map((w) => ({ w, re: heWord(w) })) }));
+  return {
+    // The guide whose item word matches best (the longest matching word wins: "מטען לרכב" over "מטען").
+    forText(text) {
+      let best = null, len = 0;
+      for (const g of guides) for (const { w, re } of g.res) if (w.length > len && re.test(text)) [best, len] = [g, w.length];
+      return best;
+    },
+    byId: (id) => guides.find((g) => String(g.id) === String(id)) ?? null,
+  };
+}
+const GUIDE_DIR = new URL("./guides/", import.meta.url);
+export const guides = createGuides(existsSync(GUIDE_DIR) ? readdirSync(GUIDE_DIR).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(new URL(f, GUIDE_DIR), "utf8"))) : []);
+const guideNote = (g) => `Category guide (AliExpress ${g.name}), from its best sellers - use it for the searches:\n${g.text}`;
 
 const RETRY_NOTE = `
 The shopper explicitly asked the bot to search for this, so it names a product: the words may be Israeli trade slang, a
@@ -415,7 +435,8 @@ export function createUnderstander({ fetch = globalThis.fetch, env = process.env
     // header ("advent calendar gift box" found 3 weak partial matches, 2026-10-31).
 
     const key = (retry ? "retry:" : "") + text.toLowerCase();
-    const hints = slangHints(text);
+    const guide = guides.forText(text);
+    const hints = [...slangHints(text), ...(guide ? [guideNote(guide)] : [])];
     const hit = cache.get(key);
     if (hit && now() - hit.at < CACHE_TTL_MS) return hit.value;
     if (!env.OPENAI_API_KEY) return null; // reported once at startup by index.js
@@ -920,7 +941,9 @@ const SCREEN_SCHEMA = { type: "object", properties: { unrelated: { type: "array"
 export function createScreener({ fetch = globalThis.fetch, env = process.env, onUsage = () => {} } = {}) {
   return async function screenPool(request, products) {
     if (!products.length || !env.OPENAI_API_KEY) return null;
-    const content = `Request: "${clean(request.he, 80)}" (${clean(request.en, 100)})\nProducts:\n${products.map((p, i) => `${i}. ${clean(p.product_title, 100)}`).join("\n")}`;
+    const g = guides.byId(request.category) ?? guides.forText(request.he ?? "");
+    const traps = g?.traps?.length ? `\nOften in this category's results but another product: ${g.traps.join("; ")}` : "";
+    const content = `Request: "${clean(request.he, 80)}" (${clean(request.en, 100)})${traps}\nProducts:\n${products.map((p, i) => `${i}. ${clean(p.product_title, 100)}`).join("\n")}`;
     try {
       const out = await requestJson({ fetch, env, model: env.OPENAI_MODEL || DEFAULT_MODEL, instructions: SCREEN_SYSTEM, content, name: "screen_pool", schema: SCREEN_SCHEMA, onUsage, temperature: 0 });
       const drop = new Set((Array.isArray(out?.unrelated) ? out.unrelated : []).filter((i) => Number.isInteger(i) && i >= 0 && i < products.length));

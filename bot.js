@@ -343,7 +343,7 @@ export async function pickProducts({ search, relevant, look = null, live, hash =
     // judges (60% of the judges' pool was other products, owner's review 2026-11-03). Style searches as approved.
     let pool = style ? inTurn(lists, poolSize) : strongPool(lists, screen ? SCREEN_POOL : poolSize, keyOf);
     if (!style && screen) {
-      const drop = await screen({ he: context, en: keywords }, pool).catch(() => null);
+      const drop = await screen({ he: context, en: keywords, category }, pool).catch(() => null);
       pool = pool.filter((_, i) => !drop?.has(i)).slice(0, poolSize);
     }
     // steady: the same verdict every time (temperature 0), on non-style searches only.
