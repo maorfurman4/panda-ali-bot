@@ -58,7 +58,11 @@ const SYSTEM = `You turn a shopping request from an Israeli Telegram group (Hebr
   bare generic noun: AliExpress sorts by sales, so "ribbon" returns LED strips and "cushion cover" motorcycle seats (97% and
   100% of their results were other products, owner's review 2026-11-03), while "gift wrapping ribbon" and "sticker remover
   spray" return only the item. When the words name more than one kind of product, give each kind its own precise search
-  ("מסיר מדבקות" -> "sticker remover spray" and "sticker removal scraper tool"). Examples: "מטהר אוויר לרכב" -> ["car air freshener", "car aromatherapy
+  ("מסיר מדבקות" -> "sticker remover spray" and "sticker removal scraper tool"). When one kind is what most shoppers mean,
+  keywords_en, alt_en and most terms name that kind and at most one term names a side kind ("מתלה למגבת" -> towel racks
+  and bars, one term for towel hooks: three hook terms filled the card with hooks, 2026-11-03). Style items (clothing,
+  shoes, bags, jewelry, decor: style = true) keep their usual short wordings ("evening dress", "throw pillow cover").
+  Examples: "מטהר אוויר לרכב" -> ["car air freshener", "car aromatherapy
   diffuser", "car negative ion air purifier"]; "מסרק לשיער" -> ["detangling hair brush", "wide tooth comb"]. Strong sellers
   often hide under the other names, and all of them are searched. When the request names a use, place or occasion
   ("לקופסאות", "ליום הולדת", "למטבח"), one wording is the item alone the way most sellers title it, without that use:

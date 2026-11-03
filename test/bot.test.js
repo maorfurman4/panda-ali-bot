@@ -136,7 +136,7 @@ test("two products with the same short name (one model, two colors) show once wh
 test("different products with the same plain short name all stay (three 'מטען רכב USB-C' chargers, 2026-11-02)", async () => {
   const title = async (_r, products) => products.map((_, i) => (i < 3 ? "מטען רכב USB-C" : `שם ${i}`));
   const { sent } = await run("/search car charger", { title });
-  assert.equal(sent()[0].caption.match(/מטען רכב USB-C/g).length, 2, "at most 2 alike per card; the third waits for the next card");
+  assert.equal(sent()[0].caption.match(/מטען רכב USB-C/g).length, 3, "all three stay: non-style cards show the strongest even when alike (owner, 2026-11-03)");
 });
 
 test("the card title never starts with the search verb, even when the AI echoes it", async () => {
@@ -1567,4 +1567,15 @@ test("gatekeeper: products it calls clearly another kind leave the judges' pool;
   const ctx2 = setup({ search: async () => items, live: true, relevant: async (_r, p) => (judged2.push(p.length), { exact: p, partial: [] }), screen: async () => null, understand: async () => intent() });
   await ctx2.bot.handleUpdate(textUpdate("חפש לי סרטי קישוט"));
   assert.equal(judged2[0], 3);
+});
+
+test("brand search with too few brand items: other brands are judged again without the brand and fill the card", async () => {
+  const items = SIX.map((p, i) => (i < 2 ? { ...p, product_title: `Xiaomi ${p.product_title}` } : p));
+  const asks = [];
+  const relevant = async (r, p) => (asks.push(r.he), /מכל מותג/.test(r.he) ? { exact: p, partial: [] } : { exact: p.filter((x) => /Xiaomi/.test(x.product_title)), partial: [] });
+  const ctx = setup({ search: async () => items, relevant, live: true, understand: async () => intent({ brand: "Xiaomi", keywords_en: "Xiaomi earbuds", fallback_en: "wireless earbuds" }) });
+  await ctx.bot.handleUpdate(textUpdate("חפש לי אוזניות של שיאומי"));
+  assert.equal(asks.length, 2, "one more judging, only for the short brand card");
+  assert.deepEqual(shownIds(ctx.sent()[0]).slice(0, 2), ["1", "2"], "the brand first");
+  assert.equal(shownIds(ctx.sent()[0]).length, 4);
 });
