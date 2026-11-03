@@ -584,3 +584,10 @@ test("category guides: a guide is picked by its Hebrew item words (longest wins)
   assert.equal(g.forText("רמקולית"), null, "whole words only");
   assert.equal(g.byId(34).name, "Automobiles");
 });
+
+test("trimLooks: a 'not …' kind that the bot searches for is removed; other exclusions stay", async () => {
+  const { trimLooks } = await import("../query.js");
+  assert.equal(trimLooks("a spray or liquid used to dissolve sticker glue; not a scraper, cleaner wipe or car polish", ["sticker remover spray", "sticker removal scraper tool"]), "a spray or liquid used to dissolve sticker glue; not cleaner wipe, car polish");
+  assert.equal(trimLooks("a flexible light strip; not a rigid lamp, tube light or cable", ["LED strip light"]), "a flexible light strip; not a rigid lamp, tube light or cable");
+  assert.equal(trimLooks("a towel bar; not a hook", ["towel bar", "towel hook"]), "a towel bar");
+});

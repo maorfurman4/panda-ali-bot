@@ -611,6 +611,9 @@ export function orderCard(found, { context, style = false, cheapest = false, lim
   // titled "black", a steel faucet for "שחור", 2026-11-01). "הכי זול" stays cheapest first.
   const order = (list) => trustedFirst(list, { bySales: !style, look: namesLook(context) });
   if (!cheapest) found = found.some((p) => p.looked) ? [...order(found.filter((p) => p.looked)), ...order(found.filter((p) => !p.looked))] : order(found);
+  // Other brands only fill a brand card after the brand's own items, however much they sold (29,774-sold Lenovo earbuds led
+  // "אוזניות אנקר ליברטי פרו", 2026-11-03).
+  if (found.some((p) => p.brandFill)) found = [...found.filter((p) => !p.brandFill), ...found.filter((p) => p.brandFill)];
   // Non-style cards show the strongest products even when they look alike (owner, 2026-11-03): the "at most 2 alike" rule
   // pushed a 49,592-sold LED strip to 11th and 3,256/2,026-sold satin ribbons off a card of 692/507-sold ones. Style
   // searches keep their variety (above), as approved.
