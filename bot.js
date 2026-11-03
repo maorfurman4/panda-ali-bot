@@ -537,7 +537,7 @@ export async function pickProducts({ search, relevant, look = null, live, hash =
       // A best seller both title judges called exact isn't dropped by one photo verdict: the look rejected a 50,320-sold car
       // charger in one run and passed it in the next (2026-11-03). It moves down instead (unlooked ones follow the looked).
       // A named color keeps the drop: there the photo is the only proof of the color.
-      const strongMiss = namedColor ? [] : head.filter((p) => !ok.has(keyOf(p)) && p.match === "exact" && Number(p.lastest_volume) > PHOTO_SAFE_SOLD);
+      const strongMiss = namedColor ? [] : head.filter((p) => !ok.has(keyOf(p)) && (p.match === "exact" || p.match === "near") && Number(p.lastest_volume) > PHOTO_SAFE_SOLD);
       if (kept.length) shown = [...kept.filter((p) => !close.has(keyOf(p))).map((p) => ({ ...p, looked: true })), ...kept.filter((p) => close.has(keyOf(p))).map((p) => ({ ...p, match: "partial", offColor: true, looked: true })), ...strongMiss, ...(namedColor ? [] : rest)];
       if (namedColor && shown.length < limit) shown = shown.concat((await moreInColor(rest, shown)).map((p) => ({ ...p, looked: true })));
     }
@@ -611,9 +611,7 @@ export function orderCard(found, { context, style = false, cheapest = false, lim
   // Other brands only fill a brand card after the brand's own items, however much they sold (29,774-sold Lenovo earbuds led
   // "אוזניות אנקר ליברטי פרו", 2026-11-03).
   if (found.some((p) => p.brandFill)) found = [...found.filter((p) => !p.brandFill), ...found.filter((p) => p.brandFill)];
-  // Non-style cards show the strongest products even when they look alike (owner, 2026-11-03): the "at most 2 alike" rule
-  // pushed a 49,592-sold LED strip to 11th and 3,256/2,026-sold satin ribbons off a card of 692/507-sold ones. Style
-  // searches keep their variety (above), as approved.
+  found = varied(found, context, limit);
   // One brand slot per card (🏷️ second): the sales order can bring the next card's brand item up (two 🏷️ in one card,
   // Kemei and ENCHEN, 2026-11-01), so a second one in a card shows as an ordinary product; the first moves back second.
   found = found.map((p, i) => (p.brandSlot && found.findIndex((q, j) => q.brandSlot && Math.floor(j / limit) === Math.floor(i / limit)) !== i ? { ...p, brandSlot: false } : p));
