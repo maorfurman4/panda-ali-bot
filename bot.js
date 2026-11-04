@@ -717,16 +717,15 @@ export function createBot({
       if (intent?.status === "not_product" && /\S\s+\S/.test(query)) intent = (await understand(query, { retry: true }).catch(() => null)) ?? intent;
       if (intent?.status === "not_product") return reply(ctx, NOT_PRODUCT);
       if (isBlocked(intent, query)) return reply(ctx, NOT_ALLOWED); // natural requests and bare names stay silent (status isn't "ok")
-      if (intent?.status === "clarify") return askClarify(ctx, query, intent);
+      // General requests ("מתנה לאמא", "משהו לבית") get results at once, with a note on asking more precisely: the advisor's
+      // questions slowed shoppers and gave the weakest cards (owner, 2026-11-04). The white-or-girls question stays.
+      if (intent?.status === "clarify" && whiteOrKids(intent.corrected_he)) return askClarify(ctx, query, intent);
+      const vague = intent?.status === "clarify" || VAGUE_START.test(intent?.corrected_he || query);
       const big = bigItem(intent?.corrected_he || query);
       if (big) return showQuestion(ctx, Object.assign(newSession(ctx, query, null, null, intent?.keywords_en ?? null), { direct: true }), big.question, big.options);
-      // "מוצר למטבח", "משהו לבית", "מתנה לאמא": always the advisor, even when the AI said "search" (it did for a typo).
-      if (intent?.status === "ok" && VAGUE_START.test(intent.corrected_he || query)) {
-        const step = await advise({ request: intent.corrected_he || query, history: [] }).catch(() => null);
-        if (step?.status === "ask") return showQuestion(ctx, newSession(ctx, query, intent.max_price_ils, intent.min_price_ils, intent.keywords_en), step.question_he, step.options);
-      }
       return showResults(ctx, {
-        keywords: intent?.keywords_en || query,
+        keywords: intent?.keywords_en || intent?.options?.[0]?.keywords_en || query,
+        vague,
         fallback: intent?.fallback_en,
         alt: intent?.alt_en ?? null,
         looks: intent?.looks_like ?? null,
@@ -761,9 +760,9 @@ export function createBot({
     if (warn && intent?.status === "not_product" && hintAllowed(ctx, "offTopic")) return hint(ctx, "offTopic", OFF_TOPIC);
     if (intent?.status !== "ok" && intent?.status !== "clarify") return;
     await allow(ctx); // starts the cooldown only for requests the bot actually answers
-    if (intent.status === "clarify") return askClarify(ctx, text, intent);
+    if (intent.status === "clarify" && whiteOrKids(intent.corrected_he)) return askClarify(ctx, text, intent);
     return withTyping(ctx, () =>
-      showResults(ctx, { keywords: intent.keywords_en, fallback: intent.fallback_en, alt: intent.alt_en ?? null, looks: intent.looks_like ?? null, terms: intent.terms_en ?? [], style: intent.style ?? false, brands: intent.brands_en ?? [], cheapest: CHEAPEST.test(text), header: intent.corrected_he || text, maxPriceIls: intent.max_price_ils ?? null, minPriceIls: intent.min_price_ils ?? intent.floor_price_ils ?? null, floorOnly: Boolean(!intent.min_price_ils && intent.floor_price_ils), brandOnly: intent.brand || false, category: intent.category_id ?? null, replyToId: ctx.msg.message_id }),
+      showResults(ctx, { vague: intent.status === "clarify" || VAGUE_START.test(intent.corrected_he || text), keywords: intent.keywords_en || intent.options?.[0]?.keywords_en || text, fallback: intent.fallback_en, alt: intent.alt_en ?? null, looks: intent.looks_like ?? null, terms: intent.terms_en ?? [], style: intent.style ?? false, brands: intent.brands_en ?? [], cheapest: CHEAPEST.test(text), header: intent.corrected_he || text, maxPriceIls: intent.max_price_ils ?? null, minPriceIls: intent.min_price_ils ?? intent.floor_price_ils ?? null, floorOnly: Boolean(!intent.min_price_ils && intent.floor_price_ils), brandOnly: intent.brand || false, category: intent.category_id ?? null, replyToId: ctx.msg.message_id }),
     );
   }
 
@@ -786,7 +785,7 @@ export function createBot({
     }
   }
 
-  async function sendResults(ctx, { keywords, fallback, alt = null, terms = [], looks = null, style = false, brands = [], cheapest = false, header: rawHeader, context = cardTitle(rawHeader), maxPriceIls, minPriceIls, floorOnly = false, brandOnly = false, category = null, replyToId, advice = null }) {
+  async function sendResults(ctx, { keywords, fallback, alt = null, terms = [], looks = null, style = false, brands = [], cheapest = false, header: rawHeader, context = cardTitle(rawHeader), maxPriceIls, minPriceIls, floorOnly = false, brandOnly = false, category = null, replyToId, advice = null, vague = false }) {
     const limit = ctx.chat.type === "private" ? PRIVATE_RESULTS : GROUP_RESULTS;
     const header = cardTitle(rawHeader);
     stats.count("search");
@@ -823,11 +822,11 @@ export function createBot({
     }
     const shown = found.slice(0, limit);
     const reasons = advice ? await explain(advice, shown).catch(() => null) : null; // "why it fits" only after advice
-    return sendCard(ctx, shown, { header, replyToId, reasons, rest: found.slice(limit), style });
+    return sendCard(ctx, shown, { header, replyToId, reasons, rest: found.slice(limit), style, vague });
   }
 
   // Photo card (collage), then 🎯/🐼 side by side and "לחפש עוד?" below them (always shown, owner request).
-  async function sendCard(ctx, shown, { header, replyToId, reasons = null, rest = [], style = false }) {
+  async function sendCard(ctx, shown, { header, replyToId, reasons = null, rest = [], style = false, vague = false }) {
     for (const [key, c] of cards) if (now() - c.at > CARD_TTL_MS) cards.delete(key);
     if (cards.size >= CARDS_MAX) cards.delete(cards.keys().next().value);
     const id = (++cardSeq).toString(36);
@@ -839,7 +838,7 @@ export function createBot({
     const closest = style ? shown.every((p) => p.offColor) : !shown.some((p) => p.match !== "partial");
     const weak = shown.length < GROUP_RESULTS || Math.max(0, ...shown.map((p) => Number(p.lastest_volume) || 0)) < WEAK_SOLD;
     if (weak) stats.remember("weak", `${header} (${shown.map((p) => soldText(p.lastest_volume) ?? 0).join(" / ")})`);
-    const { caption } = formatCard(shown, { query: header, demo: isMockMode(), reasons, closest, rare: closest && shown.length + rest.length <= 2, weak, fakes: shown.some((p) => p.fakesSkipped) });
+    const { caption } = formatCard(shown, { query: header, demo: isMockMode(), reasons, closest, rare: closest && shown.length + rest.length <= 2, weak, fakes: shown.some((p) => p.fakesSkipped), vague });
     const keyboard = [
       [{ text: GOOD_LABEL, callback_data: `f:${id}:u` }, { text: BAD_LABEL, callback_data: `f:${id}:d` }],
       [{ text: MORE_LABEL, callback_data: `m:${id}` }], // nothing left -> the press answers "אין עוד תוצאות"

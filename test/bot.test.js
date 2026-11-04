@@ -415,8 +415,11 @@ async function adviceSetup({ chat = "private", ...opts } = {}) {
   const spy = searchSpy();
   const sessions = [];
   const advise = opts.advise ?? (async (s) => (sessions.push(structuredClone(s)), null));
-  const ctx = setup({ search: spy.search, understand: async () => CLARIFY, now: () => t, ...opts, advise: async (s) => (sessions.push(structuredClone(s)), advise === opts.advise ? advise(s) : null) });
-  await ctx.bot.handleUpdate(textUpdate("חפש לי מתנה לאמא", { userId: 7, chat }));
+  // General searches no longer open the advisor (owner, 2026-11-04): /advice does, and its first question is the old one.
+  let first = true;
+  const FIRST = { status: "ask", question_he: CLARIFY.clarify_question_he, options: CLARIFY.options };
+  const ctx = setup({ search: spy.search, understand: async () => CLARIFY, now: () => t, ...opts, advise: async (s) => (first ? ((first = false), FIRST) : (sessions.push(structuredClone(s)), advise === opts.advise ? advise(s) : null)) });
+  await ctx.bot.handleUpdate(textUpdate("/advice מתנה לאמא", { userId: 7, chat }));
   const question = ctx.sent()[0];
   const buttons = question.reply_markup.inline_keyboard.flat();
   return { ...ctx, spy, question, buttons, sessions, tick: (ms) => (t += ms) };
@@ -630,10 +633,13 @@ test("a rejected natural request does not start a cooldown", async () => {
   assert.equal(ctx.sent().at(-1).method, "sendPhoto", "the explicit search right after still runs");
 });
 
-test("natural request that needs clarifying shows the question", async () => {
-  const ctx = setup({ search: searchSpy().search, understand: async () => CLARIFY });
+test("a natural general request is searched at once, with the 'ask more precisely' note (no questions, owner 2026-11-04)", async () => {
+  const spy = searchSpy();
+  const ctx = setup({ search: spy.search, understand: async () => ({ ...CLARIFY, keywords_en: "gift for mom" }) });
   await ctx.bot.handleUpdate(textUpdate("מישהו מכיר מתנה טובה לאמא?"));
-  assert.match(ctx.sent()[0].body, /איזו מתנה\?/);
+  assert.equal(spy.queries[0], "gift for mom");
+  assert.equal(ctx.sent()[0].method, "sendPhoto");
+  assert.match(ctx.sent()[0].body, /רוצים תוצאה מדויקת יותר/);
 });
 
 test("natural phrases in a served private chat are searched as-is", async () => {
@@ -982,7 +988,7 @@ test("advisor: a tap within 1.5 s of the question changing is ignored (the secon
   let t = 0;
   const advise = async () => ({ status: "ask", question_he: "באיזה אורך?", options: [{ label_he: "1 מטר", keywords_en: "cable 1m", max_price_ils: null }, { label_he: "3 מטר", keywords_en: "cable 3m", max_price_ils: null }] });
   const ctx = setup({ now: () => t, doubleTapMs: 1500, search: searchSpy().search, advise, understand: async () => CLARIFY });
-  await ctx.bot.handleUpdate(textUpdate("מתנה", { chat: "private" }));
+  await ctx.bot.handleUpdate(textUpdate("/advice מתנה", { chat: "private" }));
   const first = ctx.sent()[0].reply_markup.inline_keyboard.flat()[0].callback_data;
   t += 5000;
   await ctx.bot.handleUpdate(callbackUpdate(first, { chat: "private" })); // a real choice: next question shows
@@ -1031,8 +1037,8 @@ test("private chat: only the owner is served (to try searches unseen); others ge
 });
 
 test("advisor in the group: the options are buttons in the group (no move to private), for the requester only", async () => {
-  const ctx = setup({ search: searchSpy().search, understand: async () => CLARIFY });
-  await ctx.bot.handleUpdate(textUpdate("חפש לי מתנה"));
+  const ctx = setup({ search: searchSpy().search, understand: async () => CLARIFY, advise: async () => ({ status: "ask", question_he: "איזו מתנה?", options: CLARIFY.options }) });
+  await ctx.bot.handleUpdate(textUpdate("/advice מתנה"));
   const buttons = ctx.sent()[0].reply_markup.inline_keyboard.flat();
   assert.ok(buttons.every((b) => b.callback_data && !b.url));
   assert.doesNotMatch(ctx.sent()[0].body, /פרטי/);
@@ -1052,8 +1058,9 @@ test("only our group: in any other group the bot does nothing at all", async () 
 
 test("advisor: '⬅️ חזרה' goes one question back; the header lists every choice", async () => {
   const BUDGET_Q = { status: "ask", question_he: "מה התקציב?", options: [{ label_he: "עד 50 ₪", keywords_en: "earrings", max_price_ils: 50 }, { label_he: "מעל 400 ₪", keywords_en: "earrings", min_price_ils: 400, max_price_ils: null }] };
-  const ctx = setup({ search: searchSpy().search, understand: async () => CLARIFY, advise: async (s) => (s.history.length === 1 ? BUDGET_Q : null) });
-  await ctx.bot.handleUpdate(textUpdate("חפש לי מתנה לאמא"));
+  const FIRST_Q = { status: "ask", question_he: "איזו מתנה?", options: CLARIFY.options };
+  const ctx = setup({ search: searchSpy().search, understand: async () => CLARIFY, advise: async (s) => (s.history.length === 0 ? FIRST_Q : s.history.length === 1 ? BUDGET_Q : null) });
+  await ctx.bot.handleUpdate(textUpdate("/advice מתנה לאמא"));
   const first = ctx.sent()[0].reply_markup.inline_keyboard.flat();
   assert.ok(!first.some((b) => b.text === "⬅️ חזרה"), "no back on the first question");
   await ctx.bot.handleUpdate(callbackUpdate(first[0].callback_data));
@@ -1129,22 +1136,17 @@ test("the fixed 'how to search' message: once per 10 minutes per user, none for 
   assert.equal(reply.sent().length, 0);
 });
 
-test("advisor: 'תחפש כבר' before any answer searches the AI's English keywords, not the Hebrew request", async () => {
+test("a vague request ('מוצר למטבח', or one the AI wants to clarify) is searched with the AI's English words and gets the note; a specific one has no note", async () => {
   const spy = searchSpy();
-  const ctx = setup({ search: spy.search, understand: async () => ({ ...CLARIFY, keywords_en: "kitchen gadgets" }) });
-  await ctx.bot.handleUpdate(textUpdate("חפש לי מוצר למטבח"));
-  const go = ctx.sent()[0].reply_markup.inline_keyboard.flat().find((b) => b.text === "🔎 תחפש כבר");
-  await ctx.bot.handleUpdate(callbackUpdate(go.callback_data));
-  assert.equal(spy.queries[0], "kitchen gadgets");
-});
-
-test("a vague request ('מוצר למטבח') opens the advisor even when the AI said 'search'", async () => {
-  const advise = async () => ({ status: "ask", question_he: "איזה מוצר למטבח?", options: [{ label_he: "כלי בישול", keywords_en: "cookware", max_price_ils: null }, { label_he: "אחסון", keywords_en: "kitchen storage", max_price_ils: null }] });
-  const ctx = setup({ search: async () => assert.fail("no search yet"), advise, understand: async () => intent({ corrected_he: "מוצר למטבח", keywords_en: "kitchen product" }) });
+  const ctx = setup({ search: spy.search, advise: async () => assert.fail("no advisor"), understand: async () => intent({ corrected_he: "מוצר למטבח", keywords_en: "kitchen gadgets" }) });
   await ctx.bot.handleUpdate(textUpdate("חפש ךלי מוצר למבטח"));
-  assert.match(ctx.sent()[0].body, /איזה מוצר למטבח\?/);
+  assert.equal(spy.queries[0], "kitchen gadgets");
+  assert.match(ctx.sent()[0].body, /רוצים תוצאה מדויקת יותר/);
+  const noWords = await run("חפש לי מתנה לאמא", { understand: async () => CLARIFY });
+  assert.equal(noWords.queries[0], "women necklace", "no keywords from the AI: its first option's words");
   const specific = await run("חפש לי מוצרי ניקיון לרכב", { understand: async () => intent({ corrected_he: "מוצרי ניקיון לרכב", keywords_en: "car cleaning kit" }) });
   assert.equal(specific.sent()[0].method, "sendPhoto", "'מוצרי ניקיון' is specific: searched");
+  assert.doesNotMatch(specific.sent()[0].body, /רוצים תוצאה מדויקת יותר/);
 });
 
 test("live search: best sellers and page 2 for the main words; a style search adds AliExpress's default order", async () => {
@@ -1500,7 +1502,7 @@ test("live advisor: a button whose words find few best sellers is not shown", as
   const opt = (label_he, keywords_en) => ({ label_he, keywords_en, max_price_ils: null });
   const advise = async () => ({ status: "ask", question_he: "איזה מוצר למטבח?", options: [opt("כלי בישול", "cookware"), opt("מגנטים", "kitchen magnets"), opt("אחסון", "kitchen storage")] });
   const ctx = setup({ search, live: true, advise, understand: async () => intent({ corrected_he: "מוצר למטבח", keywords_en: "kitchen product" }) });
-  await ctx.bot.handleUpdate(textUpdate("חפש לי מוצר למטבח"));
+  await ctx.bot.handleUpdate(textUpdate("/advice מוצר למטבח", { chat: "private" }));
   const buttons = ctx.sent()[0].reply_markup.inline_keyboard.slice(0, -1).map((r) => r[0].text);
   assert.deepEqual(buttons, ["אחסון", "כלי בישול"]);
 });
