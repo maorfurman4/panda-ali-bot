@@ -25,6 +25,7 @@ import {
   carYear,
   wrongYear,
   fitsDevice,
+  lookalikeBrand,
   ageSpec,
   hasSpec,
   sizeVariant,
@@ -290,7 +291,7 @@ export function brandWordings(brand, keywords) {
 // never reached the AI. On 20 searches' lists: products with 5,000+ sales reaching the AI 295 -> 472 of 638, no search
 // fewer, every list still in (owner, 2026-11-03).
 const POOL_EACH = 3;
-const RARE_NAME = 10; // fewer named items than this in the pool: the name is rare, its spare wordings are searched too
+const NAME_POOL_MIN = 36; // the judges' smallest pool on a name search
 const PER_LIST = 0.15;
 
 // Item first (1,500 check, 2026-11-07, 152 searches): sorted by sales, AliExpress mixes in big sellers that only touch the
@@ -398,7 +399,7 @@ export async function pickProducts({ search, relevant, look = null, live, hash =
     return out;
   };
   const find = async (q, lists) => inTurn(await fetchLists(q, lists));
-  const broader = Boolean(fallback && fallback !== keywords);
+  let broader = Boolean(fallback && fallback !== keywords);
   // Every other wording the AI gave (the sellers' names, every common meaning of the words) is searched from the start too,
   // free and in parallel: strong items often hide under another name ("detangling brush" for a comb, "car air freshener"
   // for "מטהר אוויר לרכב", 2026-10-30/31). ONE AI call then judges the pool.
@@ -411,7 +412,11 @@ export async function pickProducts({ search, relevant, look = null, live, hash =
   // A named team, character or brand alone too, from the start (free, in parallel): "Shrek" found 16 Shrek mugs, "Shrek mug" 1;
   // sellers often title the name without the item (2026-11-12).
   const nameAlone = typeof brandOnly === "string" && !style ? brandOnly : null;
-  const wordings = live ? [...new Set([shortModel, ...brandWordings(brandOnly, keywords), alt, ...terms, ...brandWords, sizeFree, nameAlone].filter((t) => t && t !== keywords))] : [];
+  // AirPods, Crocs, LEGO...: the original isn't on AliExpress and a look-alike is a real match, so the generic wordings the
+  // reading kept aside (spare) are searched for these brands only.
+  const lookalike = typeof brandOnly === "string" && lookalikeBrand(`${context} ${keywords}`);
+  if (nameAlone && !lookalike) broader = false; // the same item without the name is never shown on a name search (owner, 2026-11-12)
+  const wordings = live ? [...new Set([shortModel, ...brandWordings(brandOnly, keywords), alt, ...terms, ...brandWords, sizeFree, nameAlone, ...(lookalike ? spare : [])].filter((t) => t && t !== keywords))] : [];
   const plain = live && namesLook(context) && withoutColor(keywords) !== keywords && withoutColor(keywords) ? withoutColor(keywords) : null;
   // A "<brand> <item>" list that comes back empty usually is empty ("QCY white wireless earbuds" in every run, 2026-11-02):
   // no second ask, which would only wait 1.2 s.
@@ -495,25 +500,20 @@ export async function pickProducts({ search, relevant, look = null, live, hash =
     for (const r of await enTitles) if (r.status === "fulfilled") for (const p of r.value) en.set(keyOf(p), p.product_title ?? "");
     const off = (p) => en.has(keyOf(p)) && !namesItemEn(en.get(keyOf(p)), noun); // English title known and not the item
     const itemFirst = (l) => (en.size ? [...l.filter((p) => !off(p)), ...l.filter(off)] : l);
-    let lists = [...mainLists, ...otherLists].map(itemFirst).map(brandFirst);
+    const lists = [...mainLists, ...otherLists].map(itemFirst).map(brandFirst);
     const withEn = (p) => (en.has(keyOf(p)) ? { ...p, title_en: en.get(keyOf(p)) } : p); // see needsEnTitle
-    const late = (p) => (named(p) && !off(p) ? -2 : nameHint(p) ? -1 : off(p) ? 1 : 0); // named first even when the item check misses: sellers write "Sticers" (Maccabi Haifa, 2026-11-12)
-    let pool = (style ? inTurn(lists, poolSize) : strongPool(lists, poolSize, keyOf, late)).map(withEn); // style searches as approved
-    // A rare name: the wordings left out for it (spare) and the name alone are searched too, free, and fill the pool. Real
-    // Madrid scarf: 1 on AliExpress, the pool fell to 44 and lost the good football scarves for "close"; "Shrek" alone
-    // found 16 Shrek mugs, "Shrek mug" 1 (2026-11-12).
-    const extraNames = [];
-    if (name && !style && (pool.filter(named).length < RARE_NAME || pool.length < poolSize)) {
-      const asks = [...new Set([...spare, name])].filter((t) => t !== keywords && !wordings.includes(t));
-      const got = await Promise.allSettled(asks.map((t) => fetchLists(t, [{}])));
-      got.forEach((r, i) => r.status === "fulfilled" && addFrom(asks[i], r.value));
-      got.forEach((r, i) => r.status === "fulfilled" && r.value.forEach((l) => (lists.push(brandFirst(itemFirst(l))), extraNames.push(asks[i]))));
-      const before = pool.filter(named).length;
-      pool = strongPool(lists, poolSize, keyOf, late).map(withEn);
-      trace.push(`שם נדיר: ${before} עם השם, חיפשתי גם ${asks.map((t) => `"${t}"`).join(", ")}`);
-    }
+    const nameOnly = Boolean(name) && !style && !lookalike;
+    // Named first even when the item check misses: sellers write "Sticers" (Maccabi Haifa, 2026-11-12). On a name search the
+    // rest of a list searched with the name comes before the generic lists: "Avengers" for Marvel, "CR7" for Ronaldo.
+    const late = (p) => (named(p) && !off(p) ? -2 : nameHint(p) ? -1 : off(p) ? 1 : nameOnly && !fromName.has(keyOf(p)) ? 0.5 : 0);
+    // A name search shows only the name's own items, so the judges read those and each list's top 3, not 72: 53 of the 72
+    // for "Maccabi Haifa stickers" were generic best sellers that could never be shown, ≈2¢ of the two judges per search
+    // (free cost study, 2026-11-12). A look-alike brand keeps the 72: its look-alikes come from the generic lists.
+    const candidates = nameOnly ? new Set(lists.flat().filter(nameHint).map(keyOf)).size : null;
+    const size = candidates === null ? poolSize : Math.min(poolSize, Math.max(NAME_POOL_MIN, POOL_EACH * lists.length + candidates));
+    const pool = (style ? inTurn(lists, size) : strongPool(lists, size, keyOf, late)).map(withEn); // style searches as approved
     // Where the judges' pool came from: each product counted under the first list that has it.
-    const listNames = [...(main.status === "fulfilled" ? LISTS.map((v) => (v.category ? "קטגוריה" : v.sort ? "רלוונטיות" : `עמוד ${v.page ?? 1}`)) : []), ...reworded.flatMap((r, i) => (r.status === "fulfilled" ? r.value.map(() => wordings[i]) : [])), ...(wide.status === "fulfilled" ? wide.value.map(() => "רחב") : []), ...extraNames];
+    const listNames = [...(main.status === "fulfilled" ? LISTS.map((v) => (v.category ? "קטגוריה" : v.sort ? "רלוונטיות" : `עמוד ${v.page ?? 1}`)) : []), ...reworded.flatMap((r, i) => (r.status === "fulfilled" ? r.value.map(() => wordings[i]) : [])), ...(wide.status === "fulfilled" ? wide.value.map(() => "רחב") : [])];
     const from = new Map();
     for (const p of pool) {
       const at = listNames[lists.findIndex((l) => l.some((q) => keyOf(q) === keyOf(p)))] ?? "?";

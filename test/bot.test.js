@@ -2077,7 +2077,7 @@ test("a named team's items reach the judges though generic wordings sell more an
   const { pickProducts } = await import("../bot.js");
   const haifa = (n, lang) => product(n, { product_id: `h${n}`, lastest_volume: "150", product_title: lang === "EN" ? `Maccabi Haifa Football Sticker ${n}` : `מדבקת כדורגל מכבי חיפה ${n}` });
   const generic = (q, n) => product(100 + n, { product_id: `${q}-${n}`, lastest_volume: "5000", product_title: `Football Star Stickers ${q} ${n}` });
-  const search = async (q, o = {}) => (q === "Maccabi Haifa stickers" ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => haifa(n, o.lang)) : Array.from({ length: 30 }, (_, n) => generic(q, n)));
+  const search = async (q, o = {}) => (q === "Maccabi Haifa stickers" ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => haifa(n, o.lang)) : q === "Maccabi Haifa" ? [] : Array.from({ length: 30 }, (_, n) => generic(q, n)));
   const terms = ["soccer team stickers", "sports decal stickers", "team logo stickers", "football club stickers", "fan stickers", "sports fan decals", "team logo decals"];
   let pool = null;
   const relevant = async (_r, p) => ((pool ??= p), { exact: [], partial: [] });
@@ -2085,21 +2085,31 @@ test("a named team's items reach the judges though generic wordings sell more an
   assert.ok(out.trace.some((l) => l.includes("שם: Maccabi Haifa") && l.includes("ניסוחים: soccer team stickers")), "the owner's trace shows the reading");
   assert.ok(out.trace.some((l) => /לשופטים: עמוד 1 10 .*עם השם \d+/.test(l)), `the trace shows where the pool came from: ${out.trace.join(" / ")}`);
   assert.equal(pool.filter((p) => String(p.product_id).startsWith("h")).length, 10, "all 10 Haifa stickers in the 72");
-  assert.ok(pool.length >= 60, "generic best sellers still fill the rest");
+  assert.ok(pool.length <= 46, `the judges read the name's items and each list's top 3, not 60 generic best sellers a name search can never show (cost, 2026-11-12): ${pool.length}`);
 });
 
-test("a rare name: under 10 named items in the pool, the spare wordings and the name alone are searched too and fill the pool (Real Madrid scarf, 2026-11-12)", async () => {
+test("a name search: the name alone is searched from the start, the spare wordings are not, and the judges' pool stays small (Real Madrid scarf, 2026-11-12)", async () => {
   const { pickProducts } = await import("../bot.js");
   const asked = [];
-  const scarf = (q, n) => product(200 + n, { product_id: `${q}-${n}`, lastest_volume: "3000", product_title: `Football Fan Scarf ${q} ${n}` });
-  const search = async (q, o = {}) => (asked.push(q), q === "Real Madrid scarf" ? [product(1, { product_id: "rm", lastest_volume: "40", product_title: "Real Madrid Scarf" })] : q === "soccer fan scarf" || q === "Real Madrid" ? Array.from({ length: 40 }, (_, n) => scarf(q, n)) : []);
+  const scarf = (q, n) => product(200 + n, { product_id: `${q}-${n}`, lastest_volume: "3000", product_title: `Football Fan Scarf ${n}` });
+  const search = async (q) => (asked.push(q), q === "Real Madrid scarf" ? [product(1, { product_id: "rm", lastest_volume: "40", product_title: "Real Madrid Scarf" })] : q === "Real Madrid" ? [] : Array.from({ length: 60 }, (_, n) => scarf(q, n)));
   let pool = null;
-  const relevant = async (_r, p) => ((pool ??= p), { exact: p.slice(0, 4), partial: [] });
-  const out = await pickProducts({ search, relevant, live: true }, { keywords: "Real Madrid scarf", fallback: "football scarf", spare: ["soccer fan scarf"], brandOnly: "Real Madrid", context: "צעיף של ריאל מדריד", limit: 4, extra: 0 });
-  assert.ok(asked.includes("soccer fan scarf") && asked.includes("Real Madrid"), `searched: ${[...new Set(asked)]}`);
-  assert.ok(pool.length >= 60, `pool filled: ${pool.length}`);
-  assert.equal(pool[0].product_id, "rm", "the named item still leads");
-  assert.ok(out.trace.some((l) => l.startsWith("שם נדיר")), out.trace.join(" / "));
+  const relevant = async (_r, p) => ((pool ??= p), { exact: p.slice(0, 1), partial: [] });
+  const out = await pickProducts({ search, relevant, live: true }, { keywords: "Real Madrid scarf", fallback: "football scarf", terms: ["soccer scarf", "knitted fan scarf"], spare: ["soccer fan scarf"], brandOnly: "Real Madrid", context: "צעיף של ריאל מדריד", limit: 4, extra: 0 });
+  assert.ok(asked.includes("Real Madrid") && !asked.includes("soccer fan scarf"), `searched: ${[...new Set(asked)]}`);
+  assert.ok(pool.some((p) => p.product_id === "rm"));
+  assert.equal(pool.length, 36, "the smallest pool of a name search");
+  assert.ok(out.trace.some((l) => l.startsWith("36 לשופטים")), out.trace.join(" / "));
+});
+
+test("a look-alike brand keeps the full pool and its generic wordings: its look-alikes come from them (AirPods, 2026-11-12)", async () => {
+  const { pickProducts } = await import("../bot.js");
+  const asked = [];
+  const search = async (q) => (asked.push(q), Array.from({ length: 60 }, (_, n) => product(400 + n, { product_id: `${q}-${n}`, product_title: `Wireless Earbuds TWS ${n}` })));
+  let pool = null;
+  await pickProducts({ search, relevant: async (_r, p) => ((pool ??= p), { exact: p.slice(0, 4), partial: [] }), live: true }, { keywords: "AirPods earbuds", fallback: "wireless earbuds", spare: ["bluetooth earphones"], brandOnly: "AirPods", context: "אוזניות איירפודס", limit: 4, extra: 0 });
+  assert.ok(asked.includes("bluetooth earphones"));
+  assert.equal(pool.length, 72);
 });
 
 test("a common name: the spare wordings are not searched (Baseus, 2026-11-12)", async () => {

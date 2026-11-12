@@ -354,6 +354,9 @@ async function requestClaude({ fetch, env, model, instructions, content, name, s
     const [pin, pout] = PRICES[model] ?? PRICES["claude-sonnet-5-5"];
     const { input_tokens: fresh = 0, cache_creation_input_tokens: written = 0, cache_read_input_tokens: read = 0, output_tokens: out = 0 } = data.usage;
     spend((fresh * pin + written * pin * 2 + read * CLAUDE_CACHE_READ[model] + out * pout) / 1e6, `${name}·${model}${backup ? "·backup" : ""}`, fresh + written + read, read);
+    // For the owner's nightly digest: a call that wrote the instructions to the one-hour cache paid for them twice.
+    if (written) stats.count("judgeCold"), stats.count("judgeColdUsd", (written * pin) / 1e6);
+    else if (read) stats.count("judgeWarm");
   }
   const text = data.content?.find((c) => c.type === "text")?.text;
   if (data.stop_reason === "max_tokens" || !text) throw new Error(`claude ${data.stop_reason ?? "no output"}`);

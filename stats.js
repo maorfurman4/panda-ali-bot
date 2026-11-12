@@ -63,6 +63,9 @@ export function createStats({ now = Date.now, notify = null } = {}) {
         `🔎 חיפושים: ${d("search")} · ללא תוצאות: ${d("noResults")} · ♻️ מהזיכרון: ${d("cached")}`,
         `🎯 בול: ${d("thumbsUp")} · 🐼 לא זה: ${d("thumbsDown")} · 🔍 לחפש עוד: ${d("more")}`,
         `💰 עלות בינה מלאכותית: $${d("aiCost").toFixed(2)} (${((d("aiCost") * 100) / d("search")).toFixed(1)} סנט לחיפוש)`,
+        // Claude bills 2x to keep the judges' instructions for an hour, then 5% a read: worth it only with 2+ searches an
+        // hour. These counts decide whether to keep it (cost study, 2026-11-12).
+        ...(d("judgeCold") + d("judgeWarm") ? [`🧊 זיכרון ההנחיות של Claude: ${d("judgeCold")} קריאות שילמו את התוספת ($${d("judgeColdUsd").toFixed(2)}), ${d("judgeWarm")} נהנו ממנו`] : []),
         ...(bad.length ? ["", "חיפושים שקיבלו 🐼 (כדאי לבדוק):", ...bad.map((b) => `• ${b}`)] : []),
         ...(none.length ? ["", "חיפושים בלי תוצאות:", ...none.map((b) => `• ${b}`)] : []),
         ...(weak.length ? ["", "חיפושים עם כרטיס חלש (מעט מכירות):", ...weak.map((b) => `• ${b}`)] : []),

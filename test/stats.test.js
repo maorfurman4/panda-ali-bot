@@ -87,6 +87,15 @@ test("nightly digest: the day's counts and 🐼 searches since the previous dige
   assert.doesNotMatch(stats.digest(), /מגפיים לבנות/, "only new 🐼 searches");
 });
 
+test("nightly digest: how many judge calls paid Claude's one-hour cache write and how many read it (cost study, 2026-11-12)", () => {
+  let t = 1000;
+  const stats = createStats({ now: () => t });
+  t += 1; stats.count("search", 10);
+  assert.doesNotMatch(stats.digest(), /Claude/, "no line before any judge call");
+  t += 1; stats.count("search", 10); stats.count("judgeCold", 6); stats.count("judgeWarm", 4); stats.count("judgeColdUsd", 0.063);
+  assert.match(stats.digest(), /🧊 זיכרון ההנחיות של Claude: 6 קריאות שילמו את התוספת \(\$0\.06\), 4 נהנו ממנו/);
+});
+
 test("report: a bad search goes to the owner at once (at most 20 a day) and into the digest", () => {
   let t = Date.UTC(2026, 9, 31, 10);
   const sent = [];
