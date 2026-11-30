@@ -127,6 +127,14 @@ export const reelsPerDay = () => cfgGet("reels", "REELS_PER_DAY", REELS_PER_DAY)
 const israelDay = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
 export const sentToday = (state, now = Date.now()) => (state.used ?? []).filter((u) => u.auto !== false && israelDay(u.at) === israelDay(now)).length;
 
+// A product whose script or timing failed is skipped from then on: before this (30.11) the state was saved only when a reel
+// was sent, so every run picked the same failing product again (6 runs, one cat brush, no reel).
+export const markSkipped = (state, id, why, now = Date.now()) => ({
+  ...state,
+  skipped: [...(state.skipped ?? []), { id: String(id), at: now, why: String(why).slice(0, 120) }].slice(-300),
+});
+export const notAgain = (state) => [...(state.used ?? []), ...(state.skipped ?? [])].map((u) => u.id);
+
 export const markUsed = (state, id, track, now = Date.now(), auto = true) => ({
   ...state,
   used: [...(state.used ?? []), { id: String(id), at: now, auto }].slice(-500),

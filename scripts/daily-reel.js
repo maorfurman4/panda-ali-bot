@@ -17,7 +17,7 @@ import { apiCall, searchProducts, generateAffiliateLink } from "../aliexpress.js
 import { previewExtra, recordPreview } from "../reels.js";
 import { station, safeError, whereOf, paused, cfgGet } from "../aura-report.js";
 import {
-  pickProduct, queriesFor, weakness, writeScript, sentences, speak, wordTimes, sentenceEnds, timingProblems, fitShots, nextTrack, markUsed,
+  pickProduct, queriesFor, weakness, writeScript, sentences, speak, wordTimes, sentenceEnds, timingProblems, fitShots, nextTrack, markUsed, markSkipped, notAgain,
   captionList, sectionsOf, sentToday, reelsPerDay, MIN_SOLD, MIN_POSITIVE, VIDEO_HOST, MIN_VIDEO_S, MIN_PICTURE_H, wordTimeline, lookFor, PRICE_ASKS, runPython,
 } from "../reel-style3.js";
 
@@ -56,7 +56,7 @@ async function product() {
     return p;
   }
   const day = Math.floor(Date.now() / 864e5);
-  return pickProduct(queriesFor(day), { used: (state.used ?? []).map((u) => u.id), search: async (q) => (await Promise.all([1, 2].map((page) => searchProducts(q, { lang: "EN", shorten: false, page }).catch(() => [])))).flat(), log,
+  return pickProduct(queriesFor(day), { used: notAgain(state), search: async (q) => (await Promise.all([1, 2].map((page) => searchProducts(q, { lang: "EN", shorten: false, page }).catch(() => [])))).flat(), log,
     accept: async (p) => {
       candidates++;
       const s = await sellerVideo(p);
@@ -87,6 +87,14 @@ function frames(video, dir, dur) {
   const fps = Math.min(2, 90 / dur);
   ff(["-i", video, "-vf", `fps=${fps},scale=384:-2`, "-q:v", "4", join(dir, "f%03d.jpg")]);
   return readdirSync(dir).filter((f) => f.endsWith(".jpg")).sort().map((f, i) => ({ t: i / fps, jpeg: readFileSync(join(dir, f)) }));
+}
+
+// remember a product that failed, so the next run picks another one (the workflow saves the state on skipped=true too)
+function skip(id, why) {
+  if (dry || env.REEL_PRODUCT) return; // a forced or dry run never changes what the daily pick skips
+  writeFileSync(stateFile, JSON.stringify(markSkipped(state, id, why)));
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, "skipped=true\n");
+  console.log(`product ${id} skipped from now on: ${why}`);
 }
 
 async function main() {
@@ -124,6 +132,7 @@ async function main() {
     await start("script", round === 1 ? "Gemini צופה בפריימים וכותב תסריט" : "Gemini כותב את התסריט מחדש");
     written = await writeScript(p, dur, fr, { log, sections, feedback, priceAsk: PRICE_ASKS[(state.used ?? []).length % PRICE_ASKS.length], onAnswer: (n, raw) => writeFileSync(join(work, `script-r${round}-try${n}.json`), JSON.stringify(raw, null, 1)) });
     if (written.errors) await failed("script", written.errors.every((e) => e.startsWith("AI call failed")) ? "Gemini לא ענה, אין רילס" : "התסריט לא עבר את הבדיקות, אין רילס");
+    if (written.errors && !written.errors.every((e) => e.startsWith("AI call failed"))) skip(id, written.errors[0]); // Gemini down is not the product's fault
     if (written.errors) return note(written.errors.every((e) => e.startsWith("AI call failed"))
       ? `Gemini לא ענה הבוקר (עומס אצל גוגל, ניסיתי 3 מודלים), אז אין סרטון. אפשר ללחוץ Run workflow ב-GitHub מאוחר יותר. (${written.errors[0].slice(0, 160)})`
       : `התסריט ש-Gemini כתב ל${p.product_title.slice(0, 50)} לא עבר את הבדיקות, אז לא בניתי סרטון. (${written.errors.slice(0, 3).join("; ")})`);
@@ -146,6 +155,7 @@ async function main() {
     else await failed("timing", round === 2 ? "הקריינות לא עמדה בכללי הזמנים פעמיים, אין רילס" : "הקריינות לא עמדה בכללי הזמנים, כותבים תסריט חדש");
     if (!problems.length) break;
     feedback = problems.slice(0, 4).join("; ");
+    if (round === 2) skip(id, problems[0]);
     if (round === 2) return note(`הקריינות ל${p.product_title.slice(0, 50)} לא עמדה בכללי הזמנים פעמיים (${problems.slice(0, 2).join("; ")}). אין סרטון היום.`);
   }
 

@@ -232,3 +232,16 @@ test("style 3: the mix master re-limits until true peak is under MIX_TP (run 459
   assert.ok(tp <= maxTp, `true peak ${tp} > ${maxTp}`);
   assert.ok(Math.abs(lufs - target) < 0.5, `loudness ${lufs}`);
 });
+
+test("style 3: a product whose script failed is not picked again, and does not count as a sent reel (30.11: 6 runs, one cat brush)", async () => {
+  const { markSkipped, markUsed, notAgain, sentToday, pickProduct } = await import("../reel-style3.js");
+  const now = Date.parse("2026-11-30T04:40:00Z");
+  let s = markSkipped({}, 1005012977921632, "scenes: 3, need 4 to 6", now);
+  assert.deepEqual(s.skipped, [{ id: "1005012977921632", at: now, why: "scenes: 3, need 4 to 6" }]);
+  assert.equal(sentToday(s, now), 0, "a skipped product is not one of today's two reels");
+  s = markUsed(s, 42, "a", now);
+  assert.deepEqual(notAgain(s), ["42", "1005012977921632"]);
+  const lists = { q: [{ ...P, product_id: 1005012977921632, lastest_volume: "9000" }, { ...P, product_id: 77, lastest_volume: "5000" }] };
+  const p = await pickProduct(["q"], { used: notAgain(s), search: async (q) => lists[q] });
+  assert.equal(String(p?.product_id), "77", "the next run takes another product");
+});
