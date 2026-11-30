@@ -78,10 +78,10 @@ jobs:
           # AURA HQ status (aura-report.js); without these two the reel is made the same and simply does not report
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-      # Saved only when the reel reached the owner (the script says sent=true only then); a cache entry is immutable,
+      # Saved when the reel reached the owner (sent=true) or a product failed and is skipped from now on (skipped=true); a cache entry is immutable,
       # so each run saves a new one and the next run restores the newest.
       - uses: actions/cache/save@v4
-        if: steps.reel.outputs.sent == 'true'
+        if: steps.reel.outputs.sent == 'true' || steps.reel.outputs.skipped == 'true'
         with:
           path: reels-state.json
           key: reels-state-${{ github.run_id }}
