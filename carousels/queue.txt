@@ -1,0 +1,7 @@
+carousels/2026-12-16-winter|יום 1
+carousels/2026-12-16-car|יום 2
+carousels/2026-12-16-kitchen|יום 3
+carousels/2026-12-16-cleaning|יום 4
+carousels/2026-12-16-bathroom|יום 5
+carousels/2026-12-16-desk|יום 6
+carousels/2026-12-16-travel|יום 7

@@ -1,0 +1,33 @@
+# Hand-made list carousels (made in a Claude session, see carousel/list/make.py): pushing carousels/queue.txt on this
+# branch sends each listed carousel to the owner with the publish / skip buttons. Lines: "<dir>|<label>". Runs here because
+# the Supabase and bot keys live in GitHub secrets, not on the owner's computer.
+name: Send carousels
+on:
+  push:
+    branches: [manual-carousels]
+    paths: [carousels/queue.txt]
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Send queued carousels
+        env:
+          REELS_BOT_TOKEN: ${{ secrets.REELS_BOT_TOKEN }}
+          DEALS_OWNER_ID: ${{ secrets.DEALS_OWNER_ID }}
+          ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
+          ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
+          ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          while IFS='|' read -r dir label; do
+            [ -n "$dir" ] || continue
+            node scripts/send-carousel.js "$dir" "$label"
+            sleep 3
+          done < carousels/queue.txt
