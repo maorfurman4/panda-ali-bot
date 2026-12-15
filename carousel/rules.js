@@ -21,22 +21,34 @@ const EMOJI = /\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*/gu
 const emojis = (s) => s.replace(/️/g, "").match(EMOJI) ?? [];
 const TIP = "💡 ";
 
-export function textProblems({ cover, uses, close }) {
+// A banned phrase counts only as a whole word: an optional one-letter prefix (ו/ה/ש/ל/ב) before, no Hebrew letter after.
+const BANNED_RE = BANNED.map((b) => [b, new RegExp(`(?<![א-ת])[והשלב]?${b}(?![א-ת])`)]);
+const MIN_USES = 3;
+
+export function textProblems({ cover, uses, close } = {}) {
   const out = [];
+  const str = (x) => String(x ?? "").trim();
   const check = (label, s) => {
-    for (const b of BANNED) if (s.includes(b)) out.push(`${label}: banned "${b}"`);
+    for (const [b, re] of BANNED_RE) if (re.test(s)) out.push(`${label}: banned "${b}"`);
     if (/₪|שקל/.test(s)) out.push(`${label}: price`);
     return emojis(s).length;
   };
-  const plain = (label, s) => check(label, s) && out.push(`${label}: emoji`);
-  for (const [k, v] of Object.entries(cover ?? {})) plain(`cover.${k}`, String(v));
-  for (const [k, v] of Object.entries(close ?? {})) plain(`close.${k}`, String(v));
-  (uses ?? []).forEach((u, i) => {
-    const n = check(`use${i + 1}.title`, u.title);
-    if (n !== 1) out.push(`use${i + 1}.title: needs exactly one emoji, has ${n}`);
-    const tip = String(u.tip);
-    if (!tip.startsWith(TIP)) out.push(`use${i + 1}.tip: must start with "${TIP}"`);
-    plain(`use${i + 1}.tip`, tip.startsWith(TIP) ? tip.slice(TIP.length) : tip);
+  const plain = (label, s) => {
+    if (!s) return out.push(`${label}: empty`);
+    if (check(label, s)) out.push(`${label}: emoji`);
+  };
+  plain("cover.question", str(cover?.question));
+  plain("cover.name", str(cover?.name));
+  plain("close.send", str(close?.send));
+  const list = Array.isArray(uses) ? uses : [];
+  if (list.length < MIN_USES) out.push(`uses: needs at least ${MIN_USES}, has ${list.length}`);
+  list.forEach((u, i) => {
+    const n = `use${i + 1}`, title = str(u?.title), tip = str(u?.tip);
+    if (!title) out.push(`${n}.title: empty`);
+    else if (check(`${n}.title`, title) !== 1) out.push(`${n}.title: needs exactly one emoji, has ${emojis(title).length}`);
+    if (!tip) return out.push(`${n}.tip: empty`);
+    if (!tip.startsWith(TIP)) out.push(`${n}.tip: must start with "${TIP}"`);
+    plain(`${n}.tip`, tip.startsWith(TIP) ? tip.slice(TIP.length) : tip);
   });
   return out;
 }

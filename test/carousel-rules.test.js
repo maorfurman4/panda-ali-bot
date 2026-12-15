@@ -26,15 +26,41 @@ test("carouselWeakness gate", () => {
 
 test("textProblems", () => {
   assert.deepEqual(textProblems(clean()), []);
-  const bad = (f) => { const t = clean(); f(t); return textProblems(t).length > 0; };
-  assert.ok(bad((t) => (t.uses[0].tip = "💡 הטריק: מותחים")));
-  assert.ok(bad((t) => (t.uses[0].tip = "💡 10 ₪")));
-  assert.ok(bad((t) => (t.uses[0].tip = "💡 עולה 10 שקל")));
-  assert.ok(bad((t) => (t.uses[0].title = "בלי אימוג'י")));
-  assert.ok(bad((t) => (t.uses[0].title = "שניים 🥗🍉")));
-  assert.ok(bad((t) => (t.uses[0].tip = "מותחים")));
-  assert.ok(bad((t) => (t.uses[0].tip = "💡 עוד 🔖")));
-  assert.ok(bad((t) => (t.close.send = "עוד דבר 🔖")));
+  const probs = (f) => { const t = clean(); f(t); return textProblems(t); };
+  const has = (f, re) => assert.ok(probs(f).some((m) => re.test(m)), `${re} in ${JSON.stringify(probs(f))}`);
+  has((t) => (t.uses[0].tip = "💡 הטריק: מותחים"), /use1\.tip: banned "הטריק:"/);
+  has((t) => (t.uses[0].tip = "💡 10 ₪"), /use1\.tip: price/);
+  has((t) => (t.uses[0].tip = "💡 עולה 10 שקל"), /use1\.tip: price/);
+  has((t) => (t.uses[0].title = "בלי אימוג'י"), /use1\.title: needs exactly one emoji, has 0/);
+  has((t) => (t.uses[0].title = "שניים 🥗🍉"), /use1\.title: needs exactly one emoji, has 2/);
+  has((t) => (t.uses[0].tip = "מותחים"), /use1\.tip: must start/);
+  has((t) => (t.uses[0].tip = "💡 עוד 🔖"), /use1\.tip: emoji/);
+  has((t) => (t.close.send = "עוד דבר 🔖"), /close\.send: emoji/);
+  has((t) => (t.cover.question = "גלו מה קורה?"), /cover\.question: banned "גלו"/);
+  has((t) => (t.cover.name = "מכסים 🥗"), /cover\.name: emoji/);
+});
+
+test("textProblems: bad input does not throw, structure is checked", () => {
+  const has = (f, re) => { const t = clean(); f(t); assert.ok(textProblems(t).some((m) => re.test(m)), String(re)); };
+  has((t) => delete t.uses[0].title, /use1\.title: empty/);
+  has((t) => (t.uses[1].tip = 5), /use2\.tip: must start/);
+  has((t) => (t.uses[0].tip = null), /use1\.tip: empty/);
+  has((t) => (t.uses.length = 2), /uses: needs at least 3/);
+  has((t) => (t.cover.question = ""), /cover\.question: empty/);
+  has((t) => delete t.cover.name, /cover\.name: empty/);
+  has((t) => (t.close = {}), /close\.send: empty/);
+  assert.ok(textProblems({}).length > 0);
+  assert.ok(textProblems().length > 0);
+});
+
+test("textProblems: banned phrases match words, not substrings", () => {
+  const ok = (s) => { const t = clean(); t.cover.question = s; return textProblems(t); };
+  assert.deepEqual(ok("בלי גלוטן"), []);
+  assert.deepEqual(ok("שלחו גלויה"), []);
+  for (const s of ["גלו עכשיו", "ולכן גלו", "שגלו", "אל תגלו", "זה חובה."]) {
+    const want = s === "אל תגלו" ? 0 : 1; // תגלו has a prefix that is not a single allowed letter
+    assert.equal(ok(s).filter((m) => /banned/.test(m)).length, want, s);
+  }
 });
 
 test("teasers rotate, 4 items", () => {
