@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { publishReel } from "../meta.js";
+import { publishReel, publishCarousel } from "../meta.js";
 
 const TOKEN = "PAGE-TOKEN-SECRET";
 // A fake Meta: records each call, answers like the docs (IG container -> upload -> status -> publish; FB start -> upload -> finish).
@@ -70,4 +70,68 @@ test("meta: missing secrets fail plainly, with nothing sent", async () => {
   assert.equal(out.instagram.ok, false);
   assert.match(out.instagram.error, /META_PAGE_TOKEN/);
   assert.equal(calls.length, 0);
+});
+
+// Carousel: a recording fake that answers child/parent creation, status, publish, and Facebook photos/feed.
+function fakeCarousel({ altError = false } = {}) {
+  const calls = [];
+  let n = 0;
+  const fetch = async (url, init = {}) => {
+    const u = new URL(url);
+    const body = init.body ? JSON.parse(init.body) : null;
+    calls.push({ path: u.pathname, method: init.method ?? "GET", body });
+    const reply = (status, json) => ({ ok: status < 400, status, json: async () => json });
+    if (u.pathname.endsWith("/IG/media")) {
+      if (altError && body.alt_text) return reply(400, { error: { message: `Invalid ALT_TEXT ${TOKEN}` } });
+      return reply(200, { id: body.media_type === "CAROUSEL" ? "PARENT" : `K${++n}` });
+    }
+    if (u.pathname.endsWith("/PARENT")) return reply(200, { status_code: "FINISHED" });
+    if (u.pathname.endsWith("/IG/media_publish")) return reply(200, { id: "M1" });
+    if (u.pathname.endsWith("/PAGE/photos")) return reply(200, { id: `P${++n}` });
+    if (u.pathname.endsWith("/PAGE/feed")) return reply(200, { id: "F1" });
+    return reply(404, { error: { message: "unexpected" } });
+  };
+  return { fetch, calls };
+}
+const URLS = [1, 2, 3, 4, 5].map((i) => `https://x.test/${i}.jpg`);
+const ALTS = ["a1", "a2", "a3", "a4", "a5"];
+
+test("meta: a carousel is 5 children, one CAROUSEL parent, then publish; Facebook attaches 5 photos", async () => {
+  const { fetch, calls } = fakeCarousel();
+  const out = await publishCarousel(URLS, "cap", ALTS, opts(fetch));
+  assert.deepEqual(out, { instagram: { ok: true, id: "M1" }, facebook: { ok: true, id: "F1" } });
+  const ig = calls.filter((c) => c.path.endsWith("/IG/media"));
+  assert.equal(ig.length, 6);
+  assert.deepEqual(ig[0].body, { image_url: URLS[0], is_carousel_item: true, alt_text: "a1" });
+  const parent = ig[5].body;
+  assert.equal(parent.media_type, "CAROUSEL");
+  assert.equal(parent.children.split(",").length, 5);
+  assert.equal(parent.caption, "cap");
+  assert.ok(calls.some((c) => c.path.endsWith("/IG/media_publish") && c.body.creation_id === "PARENT"));
+  const photos = calls.filter((c) => c.path.endsWith("/PAGE/photos"));
+  assert.equal(photos.length, 5);
+  assert.deepEqual(photos[0].body, { url: URLS[0], published: false });
+  const feed = calls.find((c) => c.path.endsWith("/PAGE/feed")).body;
+  assert.equal(feed.message, "cap");
+  assert.equal(feed.attached_media.length, 5);
+  assert.ok(feed.attached_media.every((m) => m.media_fbid));
+});
+
+test("meta: a carousel with only: facebook makes no Instagram call", async () => {
+  const { fetch, calls } = fakeCarousel();
+  const out = await publishCarousel(URLS, "cap", ALTS, { ...opts(fetch), only: "facebook" });
+  assert.deepEqual(Object.keys(out), ["facebook"]);
+  assert.ok(calls.every((c) => !c.path.includes("/IG")));
+});
+
+test("meta: an alt_text rejection retries all children once without alt_text, and no error holds the token", async () => {
+  const { fetch, calls } = fakeCarousel({ altError: true });
+  const out = await publishCarousel(URLS, "cap", ALTS, { ...opts(fetch), only: "instagram" });
+  assert.equal(out.instagram.ok, true);
+  const kids = calls.filter((c) => c.path.endsWith("/IG/media") && c.body.is_carousel_item);
+  assert.equal(kids.length, 10); // 5 rejected with alt_text + 5 retried without
+  assert.ok(kids.slice(5).every((c) => !("alt_text" in c.body)));
+  const bad = await publishCarousel(URLS, "cap", ALTS, { ...opts(async () => ({ ok: false, status: 400, json: async () => ({ error: { message: `boom ${TOKEN}` } }) })) });
+  assert.equal(bad.instagram.ok, false);
+  assert.ok(!JSON.stringify(bad).includes(TOKEN));
 });
