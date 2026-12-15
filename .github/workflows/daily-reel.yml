@@ -10,8 +10,7 @@
 name: Daily reel
 
 on:
-  schedule:
-    - cron: "40 2 * * *"
+  # Schedule stopped 2026-12-15: the owner replaced the daily reel with the daily carousel for now; manual runs still work.
   workflow_dispatch:
     inputs:
       product:

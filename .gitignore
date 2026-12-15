@@ -9,3 +9,5 @@ vocab-out/
 reels-state.json
 reel-out/
 __pycache__/
+carousel-out/
+carousel-state.json

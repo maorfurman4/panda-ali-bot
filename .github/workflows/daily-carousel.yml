@@ -1,0 +1,95 @@
+# The daily image carousel (scripts/daily-carousel.js): finds a hit product, Gemini (free tier) picks the photos and writes
+# the Hebrew texts, Chrome renders 5 slides, and the owner gets them through the Reels approve bot with the caption and the
+# publish / skip buttons. Nothing good today, or Gemini out of quota: a short note. Nothing is published without the owner's press.
+# 10:40 UTC = 12:40 Israel winter time. Started by cron-job.org through the API (body {"ref":"main","inputs":{"auto":"true"}});
+# GitHub's own schedule below is only a backup. An automatic run after the day's carousel does nothing.
+name: Daily carousel
+
+on:
+  schedule:
+    - cron: "40 10 * * *"
+  workflow_dispatch:
+    inputs:
+      product:
+        description: "Make the carousel for this product id (empty: the best seller found today)"
+        type: string
+        default: ""
+      auto:
+        description: "A scheduled start (cron-job.org sends this): at most 1 a day. Leave it off for a carousel right now"
+        type: boolean
+        default: false
+      dry:
+        description: "Build only: send nothing, keep the carousel state (the slides are in the run's artifacts)"
+        type: boolean
+        default: false
+
+concurrency: daily-carousel
+
+jobs:
+  carousel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install the Heebo font
+        run: |
+          mkdir -p ~/.local/share/fonts && cp reels/fonts/Heebo-VariableFont_wght.ttf ~/.local/share/fonts/ && fc-cache -f
+          fc-list | grep -q Heebo || { echo "Heebo font not installed"; exit 1; }
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable)"; echo "chrome: $CHROME"; "$CHROME" --version
+          echo "CHROME=$CHROME" >> "$GITHUB_ENV"
+      # Free check before any AI call: Chrome renders a Hebrew word in Heebo.
+      - name: Preflight
+        run: |
+          printf '<html><body style="margin:0;background:#fff;font:800 54px Heebo">\xd7\xa4\xd7\xa0\xd7\x93\xd7\x94</body></html>' > /tmp/p.html
+          "$CHROME" --headless=new --no-sandbox --disable-gpu --window-size=300,100 --screenshot=/tmp/p.png file:///tmp/p.html
+          test -s /tmp/p.png
+      - uses: actions/cache/restore@v4
+        with:
+          path: carousel-state.json
+          key: carousel-state-${{ github.run_id }}
+          restore-keys: carousel-state-
+      # Read only: the newest reels state, so a product the reels already showed is not shown again. Never saved here.
+      - uses: actions/cache/restore@v4
+        with:
+          path: reels-state.json
+          key: reels-state-none-${{ github.run_id }}
+          restore-keys: reels-state-
+      - name: Make and send the carousel
+        id: carousel
+        run: node scripts/daily-carousel.js
+        env:
+          CAROUSEL_PRODUCT: ${{ inputs.product }}
+          CAROUSEL_DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry }}
+          CAROUSEL_AUTO: ${{ github.event_name == 'schedule' || inputs.auto }}
+          REELS_BOT_TOKEN: ${{ secrets.REELS_BOT_TOKEN }}
+          DEALS_OWNER_ID: ${{ secrets.DEALS_OWNER_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # photos and texts (free tier)
+          ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
+          ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
+          ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}
+          # the drafts and slide images, and AURA HQ status
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      # Saved when the carousel reached the owner (sent=true) or a product is skipped from now on (skipped=true); a cache
+      # entry is immutable, so each run saves a new one and the next run restores the newest.
+      - uses: actions/cache/save@v4
+        if: steps.carousel.outputs.sent == 'true' || steps.carousel.outputs.skipped == 'true'
+        with:
+          path: carousel-state.json
+          key: carousel-state-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: carousel
+          path: |
+            carousel-out/*.jpg
+            carousel-out/*.txt
+            carousel-out/*/product.json
+            carousel-out/*/shots.json
+            carousel-out/*/texts.json
+          retention-days: 14
