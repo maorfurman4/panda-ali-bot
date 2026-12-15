@@ -26,7 +26,7 @@ The server's publish press now covers three places: Instagram, Facebook and the 
 **Prerequisites (controller, before Task 7's live run):**
 - PR #31 (`fix/gemini-long-wait`) is merged into this branch's base. With it, `gemini()` throws at once when Google asks to wait over 120 s. The budget logic here assumes that.
 - `supabase/carousel-list.sql` (Task 6) is applied to production.
-- `DEALS_BOT_TOKEN` is set on Render. The deals bot is already admin in `@panda_deals_il`.
+- The Render server already runs the deals bot with `BOT_TOKEN` (index.js); that bot is already admin in `@panda_deals_il`, so the links post uses it. No new key.
 
 ## Global Constraints
 - Slides: 1080×1350 JPG, quality 85 (unchanged `render.js`). Slide count = 2 + number of products. The number of products is 5 to 8, so 7 to 10 slides. Telegram albums hold at most 10.
@@ -396,7 +396,7 @@ Each page is `<!doctype html><html lang=he dir=rtl><head><meta charset=utf-8><st
 - Consumes: `linksPost` (Task 2); the draft row with `texts.title` and `products: [{id, name, link}]`. Task 7 writes these.
 - Produces:
   - `postLinks(draft, { api, chatId }) -> Promise<{id: number}>` in `carousel/list.js`.
-    - Without `api` it throws `Error("DEALS_BOT_TOKEN is missing")`.
+    - Without `api` it throws `Error("BOT_TOKEN is missing")`.
     - Otherwise it calls `api.sendMessage(chatId, linksPost(draft.texts.title, draft.products), { link_preview_options: { is_disabled: true } })` and returns `{id: message_id}`.
   - `createReelsHandler({..., postLinks = null})`. Here `postLinks(draft) -> Promise<{id}>`.
   - In `reels.js`: `CAROUSEL_PLACES = { instagram: "אינסטגרם", facebook: "פייסבוק", telegram: "ערוץ הטלגרם" }`. `publishing({..., places = PLATFORMS})`:
@@ -407,7 +407,7 @@ Each page is `<!doctype html><html lang=he dir=rtl><head><meta charset=utf-8><st
     - `publishCarousel(draft.image_urls, draft.caption, draft.alts, { only })` once, when the set holds Instagram and/or Facebook. `only` is `null` when it holds both, else the one.
     - `postLinks(draft)` when the set holds `telegram`. A throw becomes `{ok: false, error: e.message}`. A missing `postLinks` becomes `{ok: false, error: "לא מוגדר"}`.
   - The retry data is `cpub#<id>:<p1,p2>` or `cpub#<id>:all`. Every part must be a key of `CAROUSEL_PLACES`, or else the press answers `""` and nothing runs.
-  - `index.js` passes `postLinks: (d) => postLinks(d, { api: process.env.DEALS_BOT_TOKEN ? new Api(process.env.DEALS_BOT_TOKEN) : null, chatId: OUR_GROUP_ID })`.
+  - `index.js` passes `postLinks: (d) => postLinks(d, { api: BOT_TOKEN ? new Api(BOT_TOKEN) : null, chatId: OUR_GROUP_ID })`.
 - `supabase/carousel-list.sql`: `alter table public.carousel_drafts add column if not exists theme text, add column if not exists products jsonb;`
 
 - [ ] **Step 1: Write the failing tests.**
@@ -420,7 +420,7 @@ Each page is `<!doctype html><html lang=he dir=rtl><head><meta charset=utf-8><st
     - `cpub#7:bogus` and `cpub#7:instagram,bogus` do nothing.
     - All existing reel (`pub`/`skip`) tests pass unchanged.
   - In `test/carousel-list.test.js`:
-    - `postLinks(draft, {api: null})` rejects with `/DEALS_BOT_TOKEN/`.
+    - `postLinks(draft, {api: null})` rejects with `/BOT_TOKEN/`.
     - With a fake api it calls `sendMessage("-1004397097299", linksPost(...), {link_preview_options: {is_disabled: true}})` and returns `{id}`.
 - [ ] **Step 2: Run and see them fail.** Run: `node --test test/reels.test.js test/carousel-list.test.js`. Expected: FAIL.
 - [ ] **Step 3: Implement** the `reels.js` changes, `postLinks`, the `bot.js` export, the `index.js` wiring and the SQL file, as specified above.
@@ -501,7 +501,7 @@ Each page is `<!doctype html><html lang=he dir=rtl><head><meta charset=utf-8><st
 
 - [ ] Confirm PR #31 is merged into `main`, and rebase or merge `main` into this branch.
 - [ ] Apply `supabase/carousel-list.sql` to production with the Supabase MCP `execute_sql`. Check that `products` and `theme` exist in `carousel_drafts`.
-- [ ] Ask the owner to add `DEALS_BOT_TOKEN` to Render, then deploy the branch only when he says so.
+- [ ] Deploy (merge) only when the owner says "תמזג".
 - [ ] Push the branch. Run `daily-carousel.yml` with `--ref list-carousel-design -f dry=true` and download the artifact. Compare the slides with `docs/list-carousel-example/`.
 - [ ] Run it once without `dry`. The owner gets the album, the caption, the links and the buttons in `@panda_reels_approve_bot`. He presses publish only if he wants it live.
 - [ ] Merge only after the owner writes "תמזג".
