@@ -18,7 +18,7 @@
   {
     "product": "cable management box with lid, before photo of a cable mess and after photo of the closed box",
     "format": "beforeAfter",
-    "approved": false,
+    "approved": true,
     "texts": {
       "cover": { "question": "גם אצלכם יש סבך כבלים מתחת לשולחן?", "name": "קופסת הכבלים עם המכסה" },
       "uses": [
@@ -34,7 +34,7 @@
   {
     "product": "electric lint remover (fabric shaver)",
     "format": "mistakes",
-    "approved": false,
+    "approved": true,
     "texts": {
       "cover": { "question": "גם לכם הסוודר האהוב כבר מלא כדורי מוך?", "name": "מסיר המוך החשמלי" },
       "uses": [
@@ -50,7 +50,7 @@
   {
     "product": "set of interlocking drawer organizer trays in several sizes",
     "format": "inBox",
-    "approved": false,
+    "approved": true,
     "texts": {
       "cover": { "question": "יש לכם מגירה שאי אפשר למצוא בה כלום?", "name": "סט הקופסאות למגירה" },
       "uses": [
@@ -66,7 +66,7 @@
   {
     "product": "car seat gap blocker",
     "format": "uses",
-    "approved": false,
+    "approved": true,
     "texts": {
       "cover": { "question": "כמה פעמים הטלפון נפל לכם לרווח בין המושבים?", "name": "חוסם רווח בין המושבים" },
       "uses": [
