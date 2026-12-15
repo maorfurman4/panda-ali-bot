@@ -1,13 +1,13 @@
 # The daily image carousel (scripts/daily-carousel.js): finds a hit product, Gemini (free tier) picks the photos and writes
 # the Hebrew texts, Chrome renders 5 slides, and the owner gets them through the Reels approve bot with the caption and the
 # publish / skip buttons. Nothing good today, or Gemini out of quota: a short note. Nothing is published without the owner's press.
-# 10:40 UTC = 12:40 Israel winter time. Started by cron-job.org through the API (body {"ref":"main","inputs":{"auto":"true"}});
+# 03:40 UTC = 05:40 Israel winter time (06:40 summer), so the owner has it at about 06:00 (owner, 2026-12-15). Started by cron-job.org through the API (body {"ref":"main","inputs":{"auto":"true"}});
 # GitHub's own schedule below is only a backup. An automatic run after the day's carousel does nothing.
 name: Daily carousel
 
 on:
   schedule:
-    - cron: "40 10 * * *"
+    - cron: "40 3 * * *"
   workflow_dispatch:
     inputs:
       product:
