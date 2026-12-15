@@ -12,6 +12,7 @@ import { station, whereOf } from "./aura-report.js";
 
 // AURA HQ status (aura-report.js): never awaited, as in bot.js, so the office can't hold up a press on the live server.
 const aura = (id, status, headline, metrics) => void station("reels", id, status, headline, metrics);
+const auraCarousel = (id, status, headline, metrics) => void station("carousel", id, status, headline, metrics);
 
 const MAX_BYTES = 20 * 1024 * 1024; // the Bot API's getFile limit
 const PLATFORMS = { instagram: "אינסטגרם", facebook: "פייסבוק" };
@@ -44,6 +45,7 @@ export function supabaseApprovals({ fetch = globalThis.fetch, env = process.env 
   };
   return {
     insert: async (row) => (url && key ? (await call("", "POST", row))[0] ?? null : null),
+    get: async (id) => (await call(`?id=eq.${Number(id)}&select=*`, "GET"))[0] ?? null,
     claim: async (id, status, by) => (await call(`?id=eq.${Number(id)}&status=eq.waiting`, "PATCH", { status, decided_by: by, decided_at: new Date().toISOString() }))[0] ?? null,
   };
 }
@@ -69,7 +71,9 @@ export async function recordPreview({ api, owner, sent, text = POST_TEXT, title,
   }
 }
 
-export function createReelsHandler({ api, ownerId, publish, download, report = aura, approvals = supabaseApprovals() }) {
+// carousels / publishCarousel (optional): the daily carousel's buttons (cpub#<id>, cskip#<id>; scripts/daily-carousel.js).
+// carousels: carouselStore() (carousel/store.js); publishCarousel(urls, caption, alts, { only }) (meta.js).
+export function createReelsHandler({ api, ownerId, publish, download, report = aura, approvals = supabaseApprovals(), carousels = null, publishCarousel = null, carouselReport = auraCarousel }) {
   const owner = String(ownerId);
   const working = new Set(); // previews being published right now: a second press waits for nothing
   const fromOwner = (x) => String(x?.from?.id) === owner;
@@ -95,28 +99,60 @@ export function createReelsHandler({ api, ownerId, publish, download, report = a
     }
     if (!fileId) return answer("לא מצאתי את הסרטון, שלחו אותו שוב");
     working.add(messageId);
+    try {
+      await publishing({ messageId, only, go: () => download(fileId).then((bytes) => publish(bytes, text, { only })), retryOf: (p) => (p ? `pub:${p}` : "pub"), rep: report, answer });
+    } finally {
+      working.delete(messageId);
+    }
+  }
+
+  // The publish step shared by a reel and a carousel: close the buttons, publish, report ✅/❌ per platform, and leave a retry
+  // button for what failed. go(): the publish call; retryOf(platform | null): its retry button's callback data.
+  async function publishing({ messageId, only, go, retryOf, rep, answer }) {
     let uploading = false; // AURA HQ: "publish" is at work, so a throw before its result is reported as an error
     try {
       await answer("מפרסם...");
       await api.editMessageReplyMarkup(owner, messageId, closed("⏳ מפרסם..."));
       const names = only ? [only] : Object.keys(PLATFORMS);
-      if (!only) report("approve", "done", "אושר לפרסום"); // a retry of one platform was approved at the first press
-      report("publish", "working", `מעלה ל${names.map((p) => PLATFORMS[p]).join(" ול")}`);
+      if (!only) rep("approve", "done", "אושר לפרסום"); // a retry of one platform was approved at the first press
+      rep("publish", "working", `מעלה ל${names.map((p) => PLATFORMS[p]).join(" ול")}`);
       uploading = true;
       let thrown = null; // AURA HQ: where a download or publish throw happened
-      const results = await download(fileId)
-        .then((bytes) => publish(bytes, text, { only }))
+      const results = await go()
         .catch((e) => ((thrown = e), Object.fromEntries(names.map((p) => [p, { ok: false, error: e.message }]))));
       const failed = names.filter((p) => !results[p]?.ok);
       uploading = false;
-      report("publish", failed.length ? "error" : "done", failed.length ? `הפרסום נכשל ב${failed.map((p) => PLATFORMS[p]).join(" וב")}` : `פורסם ב${names.map((p) => PLATFORMS[p]).join(" וב")}`, { ...Object.fromEntries(names.map((p) => [p, results[p]?.ok ? 1 : 0])), ...(thrown && { where: whereOf(thrown) }) });
+      rep("publish", failed.length ? "error" : "done", failed.length ? `הפרסום נכשל ב${failed.map((p) => PLATFORMS[p]).join(" וב")}` : `פורסם ב${names.map((p) => PLATFORMS[p]).join(" וב")}`, { ...Object.fromEntries(names.map((p) => [p, results[p]?.ok ? 1 : 0])), ...(thrown && { where: whereOf(thrown) }) });
       await api.sendMessage(owner, names.map((p) => `${results[p]?.ok ? "✅" : "❌"} ${PLATFORMS[p]}: ${results[p]?.ok ? "פורסם" : `נכשל (${results[p]?.error ?? "לא נוסה"})`}`).join("\n"));
-      // Retry only what failed: one failed platform is a button of its own; both failed, "pub" again.
-      const retry = failed.length === 1 ? `pub:${failed[0]}` : failed.length ? (only ? `pub:${only}` : "pub") : null;
+      // Retry only what failed: one failed platform is a button of its own; both failed, everything again.
+      const retry = failed.length === 1 ? retryOf(failed[0]) : failed.length ? retryOf(only) : null;
       await api.editMessageReplyMarkup(owner, messageId, retry ? buttons([[{ text: "🔁 לנסות שוב את מה שנכשל", callback_data: retry }]]) : closed("✅ פורסם"));
     } catch (e) {
-      if (uploading) report("publish", "error", "הפרסום נעצר בשגיאה", { where: whereOf(e) });
+      if (uploading) rep("publish", "error", "הפרסום נעצר בשגיאה", { where: whereOf(e) });
       throw e;
+    }
+  }
+
+  // A carousel press. data: "cpub#<id>" (first press: claims the draft), "cpub#<id>:<platform>" or "cpub#<id>:all" (a
+  // retry after a failure: the draft is already "published", so it is read, not claimed), "cskip#<id>".
+  // The claim (status=eq.waiting) makes a double press, or a press after skip, publish once or not at all.
+  async function onCarousel(action, ref, messageId, answer) {
+    if (!carousels || !publishCarousel) return answer("לא זמין");
+    const [id, retry = null] = ref.split(":");
+    if (!/^\d+$/.test(id) || (retry && retry !== "all" && !Object.hasOwn(PLATFORMS, retry))) return answer("");
+    if (working.has(messageId)) return answer("כבר מפרסם, רגע...");
+    working.add(messageId);
+    try {
+      if (action === "cskip") {
+        if (!(await carousels.claimDraft(Number(id), "skipped"))) return answer("כבר טופל");
+        carouselReport("approve", "done", "דילגת על הקרוסלה");
+        await answer("דולג");
+        return await api.editMessageReplyMarkup(owner, messageId, closed("⏭ דולג"));
+      }
+      const draft = retry ? await carousels.getDraft(Number(id)) : await carousels.claimDraft(Number(id), "published");
+      if (!draft) return answer(retry ? "לא מצאתי את הקרוסלה" : "כבר טופל");
+      const only = retry === "all" ? null : retry;
+      await publishing({ messageId, only, go: async () => publishCarousel(draft.image_urls, draft.caption, draft.alts, { only }), retryOf: (p) => `cpub#${id}:${p ?? "all"}`, rep: carouselReport, answer });
     } finally {
       working.delete(messageId);
     }
@@ -127,6 +163,11 @@ export function createReelsHandler({ api, ownerId, publish, download, report = a
   // action: "approve" | "reject"; by: "telegram" | "aura".
   async function decide(rowOrPayload, action, by, { answer = async () => {} } = {}) {
     let payload = rowOrPayload.payload ?? null;
+    // AURA may only decide a reel: other rows (a carousel's, kind "carousel") are shown there, never decided from there.
+    if (by === "aura" && rowOrPayload.id != null) {
+      const row = await approvals.get(rowOrPayload.id);
+      if (row && row.kind !== "publish") return { refused: true };
+    }
     if (rowOrPayload.id != null) {
       let row;
       try {
@@ -150,6 +191,7 @@ export function createReelsHandler({ api, ownerId, publish, download, report = a
     const answer = (text) => api.answerCallbackQuery(q.id, text ? { text } : {}).catch(() => {}); // an old press can't be answered
     if (action === "done") return answer("כבר טופל");
     if (!preview) return answer("");
+    if (action === "cpub" || action === "cskip") return onCarousel(action, id ?? "", preview.message_id, answer);
     if (action !== "pub" && action !== "skip") return answer("לא מצאתי את הסרטון, שלחו אותו שוב");
     const payload = { message_id: preview.message_id, file_id: videoOf(preview)?.file_id, caption: postTextOf(preview) };
     const r = await decide({ id, only, payload }, action === "pub" ? "approve" : "reject", "telegram", { answer });

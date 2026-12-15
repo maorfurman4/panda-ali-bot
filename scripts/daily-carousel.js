@@ -21,6 +21,7 @@ import { pickShots } from "../carousel/vision.js";
 import { writeCarousel } from "../carousel/write.js";
 import { renderSlides } from "../carousel/render.js";
 import { carouselStore } from "../carousel/store.js";
+import { supabaseApprovals } from "../reels.js";
 import { photoUrls, draftKey, skipList, trustOf, overBudget, failureKind } from "../carousel/job.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -180,6 +181,10 @@ async function main() {
   writeFileSync(stateFile, JSON.stringify(markUsed(state, id, null, Date.now(), auto))); // only after the owner has it
   if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, "sent=true\n");
   await done("preview", "הקרוסלה נשלחה עם כפתורי פרסום ודילוג");
+  // AURA shows the waiting carousel (display only: /reels/decide refuses kind "carousel"); a failure here only logs.
+  await supabaseApprovals().insert({ bot: "carousel", kind: "carousel", title: String(p.product_title).slice(0, 80), payload: { chat_id: String(owner), message_id: sent.message_id, draft_id: draft } })
+    .catch((e) => console.error(`carousel: no AURA approval row (${e.message}); the Telegram buttons work as before`));
+  await station("carousel", "approve", "working", "מחכה לאישור שלך בטלגרם");
   console.log(`sent to the owner (draft ${draft}); carousel state saved`);
   try { console.log(`purged images of ${await store.purgeOld()} old drafts`); } catch (e) { console.error(`purgeOld: ${e.message}`); }
 }
