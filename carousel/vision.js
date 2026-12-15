@@ -42,8 +42,9 @@ export async function pickShots(p, images, format, deps = {}) {
     if (fmt !== "uses" && ok(out.before) && ok(out.after) && out.before !== out.after && !uses.some((u) => u.img === out.before || u.img === out.after)) Object.assign(res, { before: out.before, after: out.after });
     return res;
   };
+  let used = format; // the format the shots fit: "uses" after a fallback, so the writer writes uses
   let r = await ask(format);
   if (r.bad) return { reject: "Gemini answer was not valid JSON" };
-  if (format !== "uses" && (r.uses.length < 3 || (format === "beforeAfter" && r.before === undefined))) { r = await ask("uses"); if (r.bad) return { reject: "Gemini answer was not valid JSON" }; }
-  return r.uses.length < 3 ? { reject: `fewer than 3 usable uses (${r.uses.length})` } : r;
+  if (format !== "uses" && (r.uses.length < 3 || (format === "beforeAfter" && r.before === undefined))) { r = await ask(used = "uses"); if (r.bad) return { reject: "Gemini answer was not valid JSON" }; }
+  return r.uses.length < 3 ? { reject: `fewer than 3 usable uses (${r.uses.length})` } : { ...r, format: used };
 }

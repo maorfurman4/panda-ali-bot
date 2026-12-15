@@ -57,8 +57,8 @@ export async function publishReel(bytes, caption, { fetch = globalThis.fetch, to
 
 async function instagramCarousel(urls, caption, alts, { fetch, token, igId, sleep }) {
   const children = (withAlt) => Promise.all(urls.map((image_url, i) => call(fetch, `${GRAPH}/${igId}/media`, { token, json: { image_url, is_carousel_item: true, ...(withAlt ? { alt_text: alts[i] } : {}) } })));
-  // Meta may reject alt_text: redo every child once without it.
-  const kids = await children(true).catch((e) => (/alt_text/i.test(e.message) ? children(false) : Promise.reject(e)));
+  // Meta may reject alt_text, and not always by name ("Invalid parameter"): on any child failure redo every child once without it.
+  const kids = await children(true).catch(() => children(false));
   const parent = await call(fetch, `${GRAPH}/${igId}/media`, { token, json: { media_type: "CAROUSEL", children: kids.map((k) => k.id).join(","), caption } });
   for (let i = 0; i < IG_WAIT_TRIES; i++) {
     const { status_code: s } = await call(fetch, `${GRAPH}/${parent.id}?fields=status_code`, { token });

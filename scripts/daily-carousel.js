@@ -16,13 +16,13 @@ import { Api, InputFile, InputMediaBuilder } from "grammy";
 import { apiCall, searchProducts } from "../aliexpress.js";
 import { station, safeError, whereOf, paused } from "../aura-report.js";
 import { pickProduct, queriesFor, markUsed, markSkipped, sentToday, geminiAny } from "../reel-style3.js";
-import { formatFor, carouselWeakness, teasers, caption } from "../carousel/rules.js";
+import { carouselWeakness, teasers, caption } from "../carousel/rules.js";
 import { pickShots } from "../carousel/vision.js";
 import { writeCarousel } from "../carousel/write.js";
 import { renderSlides } from "../carousel/render.js";
 import { carouselStore } from "../carousel/store.js";
 import { supabaseApprovals } from "../reels.js";
-import { photoUrls, draftKey, skipList, trustOf, overBudget, failureKind } from "../carousel/job.js";
+import { photoUrls, draftKey, skipList, trustOf, overBudget, failureKind, jobFormat } from "../carousel/job.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const env = process.env;
@@ -66,7 +66,7 @@ async function geminiStop(e, stationId) {
 }
 const MAX_TRIES = 5;
 const day = Math.floor(Date.now() / 864e5);
-const format = formatFor(day);
+const format = jobFormat(day); // never beforeAfter: before/after photos are not rendered in v1
 let candidates = 0; // products whose photos went to Gemini
 let stop = null; // a Gemini failure or the budget inside accept (pickProduct turns throws into reasons)
 
@@ -114,7 +114,9 @@ async function product() {
     accept: async (p) => {
       if (candidates >= MAX_TRIES || stop) return "no more tries today";
       if (late()) return (stop = slowError()).message;
-      try { return await shotsFor(p); } catch (e) { if (failureKind(e)) stop = e; throw e; }
+      // any throw stops the search: pickProduct would make it a skip reason, but only a reject or a weakness is one.
+      // main() hands stop to geminiStop, which notes a Gemini failure or the budget and rethrows anything else.
+      try { return await shotsFor(p); } catch (e) { stop = e; throw e; }
     } });
 }
 
@@ -143,7 +145,7 @@ async function main() {
   if (!p) return note("לא נמצא מוצר מתאים היום");
   const id = String(p.product_id);
   const { shots, images } = picked.get(id);
-  const fmt = format === "beforeAfter" && shots.before === undefined ? "uses" : format; // pickShots fell back to uses
+  const fmt = shots.format; // "uses" when pickShots fell back
   console.log(`product ${id}: ${p.product_title}\n  sold ${p.lastest_volume}, ${p.evaluate_rate} positive, format ${fmt}, ${images.length} photos`);
   const work = join(out, id);
   writeFileSync(join(work, "product.json"), JSON.stringify(p, null, 1));

@@ -47,6 +47,8 @@ export function supabaseApprovals({ fetch = globalThis.fetch, env = process.env 
     insert: async (row) => (url && key ? (await call("", "POST", row))[0] ?? null : null),
     get: async (id) => (await call(`?id=eq.${Number(id)}&select=*`, "GET"))[0] ?? null,
     claim: async (id, status, by) => (await call(`?id=eq.${Number(id)}&status=eq.waiting`, "PATCH", { status, decided_by: by, decided_at: new Date().toISOString() }))[0] ?? null,
+    // A carousel's row (scripts/daily-carousel.js) is found by its draft id; closed like a reel's once the press claimed the draft.
+    closeCarousel: async (draftId, status, by) => (await call(`?bot=eq.carousel&payload->>draft_id=eq.${Number(draftId)}&status=eq.waiting`, "PATCH", { status, decided_by: by, decided_at: new Date().toISOString() }))[0] ?? null,
   };
 }
 
@@ -112,7 +114,7 @@ export function createReelsHandler({ api, ownerId, publish, download, report = a
     let uploading = false; // AURA HQ: "publish" is at work, so a throw before its result is reported as an error
     try {
       await answer("מפרסם...");
-      await api.editMessageReplyMarkup(owner, messageId, closed("⏳ מפרסם..."));
+      await api.editMessageReplyMarkup(owner, messageId, closed("⏳ מפרסם...")).catch(() => {}); // cosmetic: never stops the publish
       const names = only ? [only] : Object.keys(PLATFORMS);
       if (!only) rep("approve", "done", "אושר לפרסום"); // a retry of one platform was approved at the first press
       rep("publish", "working", `מעלה ל${names.map((p) => PLATFORMS[p]).join(" ול")}`);
@@ -142,15 +144,26 @@ export function createReelsHandler({ api, ownerId, publish, download, report = a
     if (!/^\d+$/.test(id) || (retry && retry !== "all" && !Object.hasOwn(PLATFORMS, retry))) return answer("");
     if (working.has(messageId)) return answer("כבר מפרסם, רגע...");
     working.add(messageId);
+    // AURA's display row of this carousel closes like a reel's; a failure only logs.
+    const closeRow = (status) => Promise.resolve().then(() => approvals.closeCarousel(Number(id), status, "telegram"))
+      .catch((e) => console.error(`carousel: AURA row of draft ${id} not closed (${e.message})`));
     try {
+      let draft;
+      try {
+        draft = action === "cskip" ? await carousels.claimDraft(Number(id), "skipped") : retry ? await carousels.getDraft(Number(id)) : await carousels.claimDraft(Number(id), "published");
+      } catch (e) {
+        console.error(`carousel: draft ${id} not read (${e.message})`);
+        return answer("שגיאה, נסו שוב"); // Supabase down: nothing changed, the buttons stay
+      }
       if (action === "cskip") {
-        if (!(await carousels.claimDraft(Number(id), "skipped"))) return answer("כבר טופל");
+        if (!draft) return answer("כבר טופל");
+        await closeRow("rejected");
         carouselReport("approve", "done", "דילגת על הקרוסלה");
         await answer("דולג");
         return await api.editMessageReplyMarkup(owner, messageId, closed("⏭ דולג"));
       }
-      const draft = retry ? await carousels.getDraft(Number(id)) : await carousels.claimDraft(Number(id), "published");
       if (!draft) return answer(retry ? "לא מצאתי את הקרוסלה" : "כבר טופל");
+      if (!retry) await closeRow("approved");
       const only = retry === "all" ? null : retry;
       await publishing({ messageId, only, go: async () => publishCarousel(draft.image_urls, draft.caption, draft.alts, { only }), retryOf: (p) => `cpub#${id}:${p ?? "all"}`, rep: carouselReport, answer });
     } finally {

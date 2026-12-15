@@ -1,5 +1,6 @@
 // Small pure helpers for scripts/daily-carousel.js.
 import { notAgain } from "../reel-style3.js";
+import { formatFor } from "./rules.js";
 
 // The product's photos: main first, https only, no repeats, at most `max`.
 export function photoUrls(p, max = 8) {
@@ -23,3 +24,7 @@ export const overBudget = (start, now = Date.now(), ms = BUDGET_MS) => now - sta
 
 // Why a step threw: "slow" (budget out), "gemini" (the Gemini call itself failed), or null (a bug or anything else).
 export const failureKind = (e) => (e?.slow ? "slow" : e?.gemini ? "gemini" : null);
+
+// The format the job asks for on a given day: before/after photos are not rendered in v1, so a beforeAfter day makes uses.
+// beforeAfter stays in FORMATS so the rotation and the examples stay as they are.
+export const jobFormat = (day) => (formatFor(day) === "beforeAfter" ? "uses" : formatFor(day));

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { photoUrls, draftKey, skipList, trustOf, overBudget, failureKind, BUDGET_MS } from "../carousel/job.js";
+import { photoUrls, draftKey, skipList, trustOf, overBudget, failureKind, BUDGET_MS, jobFormat } from "../carousel/job.js";
+import { formatFor, FORMATS } from "../carousel/rules.js";
 import { pickProduct } from "../reel-style3.js";
 
 test("photoUrls: main first, https only, deduped, at most 8", () => {
@@ -46,4 +47,13 @@ test("failureKind: only tagged Gemini failures and the budget are Gemini stops",
   assert.equal(failureKind(Object.assign(new Error("The operation was aborted due to timeout"), { gemini: true })), "gemini");
   assert.equal(failureKind(new TypeError("Cannot read properties of undefined")), null);
   assert.equal(failureKind(new Error("gemini lookalike, untagged")), null);
+});
+
+test("jobFormat: a beforeAfter day asks for uses, every other day keeps its format", () => {
+  const days = Array.from({ length: 8 }, (_, d) => d);
+  const ba = days.find((d) => formatFor(d) === "beforeAfter");
+  assert.ok(ba !== undefined && FORMATS.includes("beforeAfter"));
+  assert.equal(jobFormat(ba), "uses");
+  for (const d of days.filter((d) => d !== ba && formatFor(d) !== "beforeAfter")) assert.equal(jobFormat(d), formatFor(d));
+  assert.ok(days.every((d) => jobFormat(d) !== "beforeAfter"));
 });

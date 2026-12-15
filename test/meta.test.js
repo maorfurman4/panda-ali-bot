@@ -82,7 +82,7 @@ function fakeCarousel({ altError = false } = {}) {
     calls.push({ path: u.pathname, method: init.method ?? "GET", body });
     const reply = (status, json) => ({ ok: status < 400, status, json: async () => json });
     if (u.pathname.endsWith("/IG/media")) {
-      if (altError && body.alt_text) return reply(400, { error: { message: `Invalid ALT_TEXT ${TOKEN}` } });
+      if (altError && body.alt_text) return reply(400, { error: { message: typeof altError === "string" ? altError : `Invalid ALT_TEXT ${TOKEN}` } });
       return reply(200, { id: body.media_type === "CAROUSEL" ? "PARENT" : `K${++n}` });
     }
     if (u.pathname.endsWith("/PARENT")) return reply(200, { status_code: "FINISHED" });
@@ -134,4 +134,13 @@ test("meta: an alt_text rejection retries all children once without alt_text, an
   const bad = await publishCarousel(URLS, "cap", ALTS, { ...opts(async () => ({ ok: false, status: 400, json: async () => ({ error: { message: `boom ${TOKEN}` } }) })) });
   assert.equal(bad.instagram.ok, false);
   assert.ok(!JSON.stringify(bad).includes(TOKEN));
+});
+
+test("meta: a child failure that doesn't name alt_text also retries once without alt_text", async () => {
+  const { fetch, calls } = fakeCarousel({ altError: "Invalid parameter" });
+  const out = await publishCarousel(URLS, "cap", ALTS, { ...opts(fetch), only: "instagram" });
+  assert.equal(out.instagram.ok, true);
+  const kids = calls.filter((c) => c.path.endsWith("/IG/media") && c.body.is_carousel_item);
+  assert.equal(kids.length, 10);
+  assert.ok(kids.slice(5).every((c) => !("alt_text" in c.body)));
 });

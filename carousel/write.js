@@ -42,7 +42,6 @@ const CHECK_SCHEMA = { type: "object", properties: { ok: { type: "boolean" }, pr
 const facts = (p, shots, format) => [
   `Product: ${p.product_title ?? ""}. Sold: ${p.lastest_volume ?? "?"}. Positive ratings: ${p.evaluate_rate ?? "?"}.`,
   `Format: ${format} = ${MEANING[format] ?? MEANING.uses}`,
-  ...(shots.before !== undefined ? ["The carousel also shows a before photo and an after photo of the product in use."] : []),
   `The use slides, in order, show these photos: ${shots.uses.map((u, i) => `slide ${i + 1}: ${u.what}`).join("; ")}. Write each use slide to match its photo.`,
 ].join("\n");
 

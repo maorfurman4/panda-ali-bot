@@ -13,7 +13,7 @@ const big = async (n) => Promise.all(Array.from({ length: n }, () => img(800, 80
 test("4 valid uses: first 3 kept, in order", async () => {
   const d = fake({ cover: 0, uses: [1, 2, 3, 4].map((i) => ({ img: i, what: `w${i}` })) });
   const r = await pickShots(P, await big(5), "uses", d);
-  assert.deepEqual(r, { cover: 0, uses: [1, 2, 3].map((i) => ({ img: i, what: `w${i}` })) });
+  assert.deepEqual(r, { cover: 0, uses: [1, 2, 3].map((i) => ({ img: i, what: `w${i}` })), format: "uses" });
   assert.equal(d.calls.length, 1);
   const parts = d.calls[0].body.contents[0].parts;
   assert.equal(parts.filter((x) => x.inlineData).length, 5);
@@ -46,6 +46,15 @@ test("beforeAfter without before/after: asked again as uses", async () => {
   assert.equal(d.calls.length, 2);
   assert.equal(r.uses.length, 3);
   assert.equal(r.before, undefined);
+});
+
+test("mistakes with too few uses falls back: format uses goes to the writer", async () => {
+  const d = fake({ cover: 0, uses: [1, 2].map((i) => ({ img: i, what: "x" })) }, { cover: 0, uses: [1, 2, 3].map((i) => ({ img: i, what: "x" })) });
+  const r = await pickShots(P, await big(4), "mistakes", d);
+  assert.equal(d.calls.length, 2);
+  assert.equal(r.format, "uses");
+  const kept = await pickShots(P, await big(4), "mistakes", fake({ cover: 0, uses: [1, 2, 3].map((i) => ({ img: i, what: "x" })) }));
+  assert.equal(kept.format, "mistakes");
 });
 
 test("beforeAfter with before/after is kept", async () => {

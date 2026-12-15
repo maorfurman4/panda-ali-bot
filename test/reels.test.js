@@ -152,9 +152,10 @@ function fakeSupabase({ down = false } = {}) {
     const json = (x) => ({ ok: true, status: 200, json: async () => x });
     if (init.method === "POST") return rows.push({ id: rows.length + 1, status: "waiting", ...body }), json([rows.at(-1)]);
     if (init.method === "PATCH") {
-      const id = Number(u.searchParams.get("id").replace("eq.", ""));
       assert.equal(u.searchParams.get("status"), "eq.waiting");
-      const row = rows.find((r) => r.id === id && r.status === "waiting");
+      const draft = u.searchParams.get("payload->>draft_id"); // a carousel row, by its draft id
+      const id = draft ? null : Number(u.searchParams.get("id").replace("eq.", ""));
+      const row = rows.find((r) => r.status === "waiting" && (draft ? r.bot === u.searchParams.get("bot").replace("eq.", "") && `eq.${r.payload?.draft_id}` === draft : r.id === id));
       return json(row ? [Object.assign(row, body)] : []);
     }
     if (init.method === "GET") return json(rows.filter((r) => r.id === Number(u.searchParams.get("id").replace("eq.", ""))));
@@ -282,7 +283,7 @@ function fakeDrafts() {
   return { rows, calls, carousels };
 }
 const cpress = (data) => press(data, { text: "כיתוב" });
-const withCarousel = (api, carousels, publishCarousel, extra = {}) => createReelsHandler({ api, ownerId: OWNER, publish: async () => assert.fail("no reel publish"), download: async () => assert.fail("no download"), report: () => {}, carouselReport: () => {}, carousels, publishCarousel, ...extra });
+const withCarousel = (api, carousels, publishCarousel, extra = {}) => createReelsHandler({ api, ownerId: OWNER, publish: async () => assert.fail("no reel publish"), download: async () => assert.fail("no download"), report: () => {}, carouselReport: () => {}, approvals: { closeCarousel: async () => null }, carousels, publishCarousel, ...extra });
 const okBoth = async () => ({ instagram: { ok: true }, facebook: { ok: true } });
 
 test("carousel: cpub#7 claims the draft, publishes its 5 URLs with its caption and alts, and closes to ✅ פורסם", async () => {
@@ -381,4 +382,49 @@ test("approvals: AURA's decide refuses a row whose kind is not 'publish' (a caro
   assert.equal(sb.requests.some((r) => r.method === "PATCH"), false);
   assert.equal(c.done.length, 0);
   assert.equal(calls.length, 0);
+});
+
+test("reels and carousels: the '⏳ מפרסם...' edit failing does not stop the publish", async () => {
+  const { api, calls } = fakeApi();
+  let first = true;
+  const flaky = new Proxy(api, { get: (t, m) => (m === "editMessageReplyMarkup" ? async (...a) => { if (first) { first = false; throw new Error("message is not modified"); } return t[m](...a); } : t[m]) });
+  const c = counter();
+  await handler(flaky, c.publish)(press("pub"));
+  assert.equal(c.done.length, 1);
+  assert.match(calls.filter((x) => x.method === "sendMessage").at(-1).args[1], /אינסטגרם: פורסם/);
+  first = true;
+  let n = 0;
+  await withCarousel(flaky, fakeDrafts().carousels, async () => (n++, okBoth()))(cpress("cpub#7"));
+  assert.equal(n, 1);
+});
+
+test("carousel: a publish or skip closes its AURA row (by draft id, telegram); a failing close only logs", async () => {
+  for (const [data, status] of [["cpub#7", "approved"], ["cskip#7", "rejected"]]) {
+    const sb = fakeSupabase();
+    await sb.approvals.insert({ bot: "carousel", kind: "carousel", title: "t", payload: { chat_id: "42", message_id: 101, draft_id: 7 } });
+    let n = 0;
+    await withCarousel(fakeApi().api, fakeDrafts().carousels, async () => (n++, okBoth()), { approvals: sb.approvals })(cpress(data));
+    const patch = sb.requests.find((r) => r.method === "PATCH");
+    assert.equal(new URL(patch.url).search, "?bot=eq.carousel&payload-%3E%3Edraft_id=eq.7&status=eq.waiting");
+    assert.equal(patch.body.decided_by, "telegram");
+    assert.ok(patch.body.decided_at);
+    assert.equal(sb.rows[0].status, status);
+    assert.equal(n, data === "cpub#7" ? 1 : 0);
+  }
+  const { api, of } = fakeApi();
+  let n = 0;
+  await withCarousel(api, fakeDrafts().carousels, async () => (n++, okBoth()), { approvals: fakeSupabase({ down: true }).approvals })(cpress("cpub#7"));
+  assert.equal(n, 1, "Supabase down for AURA never blocks the publish");
+  assert.equal(of("editMessageReplyMarkup").at(-1).args[2].reply_markup.inline_keyboard[0][0].text, "✅ פורסם");
+});
+
+test("carousel: the draft store down at the press: 'שגיאה, נסו שוב', nothing published or edited", async () => {
+  for (const data of ["cpub#7", "cskip#7", "cpub#7:instagram"]) {
+    const { api, calls } = fakeApi();
+    const down = async () => { throw new TypeError("fetch failed"); };
+    let closes = 0;
+    await withCarousel(api, { claimDraft: down, getDraft: down }, async () => assert.fail("no publish"), { approvals: { closeCarousel: async () => closes++ } })(cpress(data));
+    assert.deepEqual(calls.map((c) => [c.method, c.args[1]]), [["answerCallbackQuery", { text: "שגיאה, נסו שוב" }]]);
+    assert.equal(closes, 0);
+  }
 });
