@@ -63,9 +63,25 @@ test("textProblems: banned phrases match words, not substrings", () => {
   }
 });
 
-test("teasers rotate, 4 items", () => {
-  assert.equal(teasers(0).length, 4);
-  assert.notDeepEqual(teasers(0), teasers(1));
+test("teasers are positional: the same fixed order every day", () => {
+  const want = ["חכו לשני", "את הבא לא תנחשו", "האחרון הכי שימושי", "עוד דבר אחד"];
+  assert.deepEqual(teasers(0), want);
+  assert.deepEqual(teasers(7), want);
+});
+
+test("cover question: at most 8 words", () => {
+  const t = clean();
+  assert.deepEqual(textProblems(t), []);
+  t.cover.question = "גם אצלכם נשארות קעריות ופירות חתוכים בלי כיסוי במקרר?"; // 9 words, the real run
+  assert.ok(textProblems(t).some((m) => /cover.question: at most 8 words, has 9/.test(m)));
+});
+
+test("mistakes format: every use title starts with לא", () => {
+  const t = clean();
+  assert.ok(textProblems(t, "mistakes").filter((m) => /starts with "לא "/.test(m)).length === 3);
+  t.uses.forEach((u) => { u.title = `לא ${u.title}`; });
+  assert.deepEqual(textProblems(t, "mistakes"), []);
+  assert.deepEqual(textProblems(clean(), "uses"), []);
 });
 
 test("caption", () => {

@@ -28,7 +28,7 @@ concurrency: daily-carousel
 jobs:
   carousel:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -69,6 +69,7 @@ jobs:
           REELS_BOT_TOKEN: ${{ secrets.REELS_BOT_TOKEN }}
           DEALS_OWNER_ID: ${{ secrets.DEALS_OWNER_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # photos and texts (free tier)
+          GEMINI_TIMEOUT_MS: 90000 # one call; the script itself stops starting new Gemini calls after 20 minutes
           ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
           ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
           ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}

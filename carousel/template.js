@@ -24,6 +24,9 @@ p{font-size:40px;font-weight:500;line-height:1.35;margin-top:22px;color:#333}
 .sizes{position:absolute;left:110px;right:110px;bottom:160px;display:flex;align-items:flex-end;justify-content:space-between;direction:ltr}
 .sizes div{text-align:center;font-size:28px;font-weight:800}
 .sizes i{display:block;margin:0 auto 10px;border:5px solid #141414;border-radius:50%;background:#FFD23F55}
+/* cover: height = 1350 - top padding 64 - top bar 52 - 170 kept for the teaser button */
+.cover{display:flex;flex-direction:column;height:1064px}
+.shot{position:relative;flex:1;min-height:200px;max-height:600px;margin-top:74px}
 .next{position:absolute;bottom:50px;right:72px;background:#FFD23F;border:5px solid #141414;border-radius:40px;padding:12px 30px;font-size:36px;font-weight:800;box-shadow:6px 6px 0 #141414}
 `;
 
@@ -50,10 +53,13 @@ export function slidesHtml({ texts, teasers, trust, images, sizes }) {
   if (!Array.isArray(uses) || uses.length < 3) throw new Error("carousel needs at least 3 use slides");
   const peek = (i) => images.uses[i - 1];
   const slides = [
-    page(`<h1 style="margin-top:50px;font-size:92px">${highlight(cover.question)}</h1><p style="font-size:46px;font-weight:700;color:#141414">הכירו את ${esc(cover.name)}.</p><div class=trust>${esc(trust.sold)} כבר קנו · ${esc(trust.rating)}% מרוצים</div>`
-      + card(images.cover, 100, 640, 600, 520)
-      + `<div class=pd style="width:200px;height:200px;left:600px;top:600px;transform:rotate(6deg)"><img src="${url(path.join(ASSETS, "panda-thumb.png"))}"></div>`,
-      { teaser: teasers[0], peek: peek(1) }),
+    // Text in flow, then the photo block takes the rest: the badge and the peek hang off the photo block, so a long
+    // question pushes them down and can never cover the name or the trust pill.
+    page(`<div class=cover><h1 style="margin-top:50px;font-size:92px">${highlight(cover.question)}</h1><p style="font-size:46px;font-weight:700;color:#141414">הכירו את ${esc(cover.name)}.</p><div><span class=trust>${esc(trust.sold)} כבר קנו · ${esc(trust.rating)}% מרוצים</span></div>`
+      + `<div class=shot><div class=card style="left:28px;top:0;width:600px;height:100%;transform:rotate(-2deg)"><img src="${url(images.cover)}"></div>`
+      + `<div class=pd style="width:200px;height:200px;left:528px;top:-50px;transform:rotate(6deg)"><img src="${url(path.join(ASSETS, "panda-thumb.png"))}"></div>`
+      + (peek(1) ? `<div class=card style="left:918px;top:0;width:520px;height:100%;transform:rotate(4deg)"><img src="${url(peek(1))}"></div>` : "") + `</div></div>`,
+      { teaser: teasers[0] }),
   ];
   uses.slice(0, 3).forEach((u, k) => {
     const i = k + 2;

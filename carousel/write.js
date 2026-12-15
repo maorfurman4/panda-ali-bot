@@ -7,7 +7,7 @@ const EXAMPLES = JSON.parse(readFileSync(new URL("./examples.json", import.meta.
 const MEANING = {
   uses: "3 different everyday uses. Each use slide title names one use.",
   beforeAfter: "a before and an after, plus 3 uses. The cover asks about the 'before' problem; each use slide title names one use.",
-  mistakes: "3 common mistakes people make with it. Each use slide title names one mistake; its tip says how to do it right.",
+  mistakes: '3 common mistakes people make with it. Each use slide title names the thing NOT to do and starts with "לא " (e.g. "לא מותחים על קערה רטובה 🥗"); its tip gives the right way, never the mistake again.',
   inBox: "what comes in the box. Each use slide title names one part and what it is for; its tip says how to use that part well.",
 };
 
@@ -16,7 +16,7 @@ const RULES = `Writing rules (Hebrew, for an Israeli Instagram audience):
 - Every line must make sense on its own. No line may refer to something not said in it (like "עושים את אותה עבודה").
 - Never state a number or promise not visible in the photo or product data.
 - Tips may add general how-to-use know-how (how to apply, clean, store or place it), but never product features, specs, compatibility, safety claims, statistics or results not visible in the photo or given in the product data.
-- Cover: "question" is a question or a problem only; "name" is the product name (shown as "הכירו את <name>."). The cover never says what the product does, never a use, never an explanation.
+- Cover: "question" is a question or a problem only, at most 8 words; "name" is the product name (shown as "הכירו את <name>."). The cover never says what the product does, never a use, never an explanation.
 - Each use slide: "title" ends with exactly one emoji; "tip" starts with "💡 " and gives one real, non-obvious how-to-use tip about that slide's title subject.
 - No emoji anywhere else: not in the cover, the close, the caption line, the hashtags or the alt texts.
 - No price anywhere.
@@ -70,9 +70,9 @@ Answer JSON {"ok": boolean, "problems": [short English description of each probl
 const parse = (j) => { try { return JSON.parse(j.candidates?.[0]?.content?.parts?.map((x) => x.text ?? "").join("") || "null"); } catch { return null; } };
 
 // Checks the parts textProblems does not: use count, caption line, tags, alts.
-function localProblems(o, nUses) {
+function localProblems(o, nUses, format) {
   if (!o || typeof o !== "object") return ["answer was not valid JSON"];
-  const out = textProblems(o);
+  const out = textProblems(o, format);
   if (Array.isArray(o.uses) && o.uses.length !== nUses) out.push(`uses: needs exactly ${nUses}, has ${o.uses.length}`);
   const line = String(o.line ?? "").trim();
   if (!line) out.push("line: empty");
@@ -102,7 +102,7 @@ export async function writeCarousel(p, shots, format, { examples = EXAMPLES, fee
   for (let tries = 1; tries <= 2; tries++) {
     const fb = [feedback, ...problems].filter(Boolean).join("; ");
     const o = await ask(writePrompt(p, shots, format, examples, fb), SCHEMA, 0.7);
-    problems = localProblems(o, shots.uses.length);
+    problems = localProblems(o, shots.uses.length, format);
     if (!problems.length) {
       const c = await ask(checkPrompt(p, shots, format, o), CHECK_SCHEMA, 0.1);
       if (!c || typeof c.ok !== "boolean") problems = ["checker: no valid answer"];

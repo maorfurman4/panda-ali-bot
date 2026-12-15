@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { photoUrls, draftKey, skipList, trustOf } from "../carousel/job.js";
+import { photoUrls, draftKey, skipList, trustOf, overBudget, failureKind, BUDGET_MS } from "../carousel/job.js";
 import { pickProduct } from "../reel-style3.js";
 
 test("photoUrls: main first, https only, deduped, at most 8", () => {
@@ -33,4 +33,17 @@ test("pickProduct: the carousel's own gate lets a product with no seller video t
   const p = { product_id: 1, lastest_volume: 5000, evaluate_rate: "97%", product_title: "Lids" };
   assert.equal(await pickProduct(["q"], { search: async () => [p] }), null); // the reels' gate needs a video
   assert.equal((await pickProduct(["q"], { search: async () => [p], weak: () => null })).product_id, 1);
+});
+
+test("overBudget: 20 minutes from the start", () => {
+  assert.equal(BUDGET_MS, 20 * 60e3);
+  assert.equal(overBudget(0, 20 * 60e3), false);
+  assert.equal(overBudget(0, 20 * 60e3 + 1), true);
+});
+
+test("failureKind: only tagged Gemini failures and the budget are Gemini stops", () => {
+  assert.equal(failureKind(Object.assign(new Error("x"), { slow: true })), "slow");
+  assert.equal(failureKind(Object.assign(new Error("The operation was aborted due to timeout"), { gemini: true })), "gemini");
+  assert.equal(failureKind(new TypeError("Cannot read properties of undefined")), null);
+  assert.equal(failureKind(new Error("gemini lookalike, untagged")), null);
 });

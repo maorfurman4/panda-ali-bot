@@ -115,10 +115,27 @@ test("the prompt holds the first example, the photo descriptions and the feedbac
 test("all 5 examples pass textProblems, one per format plus a second uses", () => {
   assert.equal(EXAMPLES.length, 5);
   for (const e of EXAMPLES) {
-    assert.deepEqual(textProblems(e.texts), [], e.product);
+    assert.deepEqual(textProblems(e.texts, e.format), [], e.product);
     assert.ok(e.tags.length <= 5 && e.tags.every((t) => !t.startsWith("#")));
     assert.ok(!/\p{Extended_Pictographic}|₪/u.test(e.line));
   }
   assert.deepEqual([...new Set(EXAMPLES.map((e) => e.format))].sort(), [...FORMATS].sort());
   assert.equal(EXAMPLES.filter((e) => e.format === "uses").length, 2);
+});
+
+test("mistakes format: the prompt asks for titles starting with לא, and an advice title gets a rewrite", async () => {
+  const d = fake([good(), (() => { const o = good(); o.uses.forEach((u) => { u.title = `לא ${u.title}`; }); return o; })()]);
+  const r = await writeCarousel(P, SHOTS, "mistakes", { deps: d });
+  assert.equal(r.errors, undefined);
+  const writes = d.calls.filter((c) => !c.check);
+  assert.match(textOf(writes[0].body), /starts with "לא "/);
+  assert.match(textOf(writes[0].body), /at most 8 words/);
+  assert.match(textOf(writes[1].body), /rejected for:.*use1.title: a mistakes title starts with "לא "/);
+});
+
+test("a 9-word cover question gets a rewrite", async () => {
+  const long = good(); long.cover.question = "גם אצלכם נשארות קעריות ופירות חתוכים בלי כיסוי במקרר?";
+  const d = fake([long, good()]);
+  assert.equal((await writeCarousel(P, SHOTS, "uses", { deps: d })).errors, undefined);
+  assert.match(textOf(d.calls.filter((c) => !c.check)[1].body), /cover.question: at most 8 words/);
 });

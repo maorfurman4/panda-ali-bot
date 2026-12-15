@@ -34,6 +34,13 @@ test("slidesHtml: five slides, cover and close content", () => {
   assert.ok(s[0].includes("חכו לשני") && s[3].includes("עוד דבר אחד"));
 });
 
+test("slidesHtml: the cover badge and peek sit in the photo block after the text, not at a fixed spot", () => {
+  const c = slidesHtml(spec)[0];
+  const shot = c.indexOf("class=shot");
+  assert.ok(shot > c.indexOf("מרוצים") && c.indexOf("panda-thumb.png", shot) > shot);
+  assert.ok(c.indexOf("melon.jpg") < 0 && c.indexOf("salad.jpg") > shot); // the peek is slide 2's photo, inside the block
+});
+
 test("slidesHtml: escapes text", () => {
   const all = slidesHtml(spec).join("");
   assert.ok(all.includes("&lt;נמתחים&gt;") && all.includes("&amp;"));

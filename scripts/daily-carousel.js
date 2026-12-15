@@ -15,13 +15,13 @@ import sharp from "sharp";
 import { Api, InputFile, InputMediaBuilder } from "grammy";
 import { apiCall, searchProducts } from "../aliexpress.js";
 import { station, safeError, whereOf, paused } from "../aura-report.js";
-import { pickProduct, queriesFor, markUsed, markSkipped, sentToday } from "../reel-style3.js";
+import { pickProduct, queriesFor, markUsed, markSkipped, sentToday, geminiAny } from "../reel-style3.js";
 import { formatFor, carouselWeakness, teasers, caption } from "../carousel/rules.js";
 import { pickShots } from "../carousel/vision.js";
 import { writeCarousel } from "../carousel/write.js";
 import { renderSlides } from "../carousel/render.js";
 import { carouselStore } from "../carousel/store.js";
-import { photoUrls, draftKey, skipList, trustOf } from "../carousel/job.js";
+import { photoUrls, draftKey, skipList, trustOf, overBudget, failureKind } from "../carousel/job.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const env = process.env;
@@ -44,12 +44,30 @@ let open = null;
 const start = (id, headline) => (open = id, station("carousel", id, "working", headline));
 const done = (id, headline, metrics) => (open = null, station("carousel", id, "done", headline, metrics));
 const failed = (id, headline) => (open = null, station("carousel", id, "error", headline));
+const started = Date.now();
+const late = () => overBudget(started);
 const GEMINI_DOWN = "Gemini לא ענה (מכסה או עומס), אין קרוסלה היום.";
+const GEMINI_SLOW = "Gemini איטי מדי היום, אין קרוסלה היום.";
+// Every Gemini call goes through here: none starts past the budget, and its failures are tagged so only they get the Gemini note.
+const slowError = () => Object.assign(new Error("time budget used up"), { slow: true });
+async function gemini(models, body, deps) {
+  if (late()) throw slowError();
+  try { return await geminiAny(models, body, deps); } catch (e) { throw Object.assign(e, { gemini: true }); }
+}
+const deps = { log, gemini };
+// A Gemini failure or the budget: the matching note, exit 0, nothing skipped (not the product's fault). Anything else rethrows.
+async function geminiStop(e, stationId) {
+  const kind = failureKind(e);
+  if (!kind) throw e;
+  console.error(e);
+  await failed(stationId, kind === "slow" ? "Gemini איטי מדי, אין קרוסלה" : "Gemini לא ענה, אין קרוסלה");
+  return note(kind === "slow" ? GEMINI_SLOW : GEMINI_DOWN);
+}
 const MAX_TRIES = 5;
 const day = Math.floor(Date.now() / 864e5);
 const format = formatFor(day);
 let candidates = 0; // products whose photos went to Gemini
-let geminiDown = null; // a Gemini call failure inside accept (pickProduct turns throws into reasons)
+let stop = null; // a Gemini failure or the budget inside accept (pickProduct turns throws into reasons)
 
 // The product's photos, downloaded and measured; a photo that fails is left out.
 async function photos(p, dir) {
@@ -75,7 +93,7 @@ async function shotsFor(p, forced = false) {
   candidates++;
   const images = await photos(p, join(out, String(p.product_id)));
   if (!images.length) return "no photos downloaded";
-  const shots = await pickShots(p, images, format, { log });
+  const shots = await pickShots(p, images, format, deps);
   if (shots.reject) return shots.reject;
   picked.set(String(p.product_id), { shots, images });
   return true;
@@ -90,11 +108,12 @@ async function product() {
     return p;
   }
   return pickProduct(queriesFor(day), { used: skipList(state, reelsState), weak: carouselWeakness, log,
-    // after 5 tries, or Gemini down, no more searches
-    search: async (q) => (candidates >= MAX_TRIES || geminiDown ? [] : (await Promise.all([1, 2].map((page) => searchProducts(q, { lang: "EN", shorten: false, page }).catch(() => [])))).flat()),
+    // after 5 tries, Gemini down or the budget used up, no more searches
+    search: async (q) => (late() && (stop ??= slowError()), candidates >= MAX_TRIES || stop ? [] : (await Promise.all([1, 2].map((page) => searchProducts(q, { lang: "EN", shorten: false, page }).catch(() => [])))).flat()),
     accept: async (p) => {
-      if (candidates >= MAX_TRIES || geminiDown) return "no more tries today";
-      try { return await shotsFor(p); } catch (e) { geminiDown = e; throw e; } // pickShots throws only when Gemini fails
+      if (candidates >= MAX_TRIES || stop) return "no more tries today";
+      if (late()) return (stop = slowError()).message;
+      try { return await shotsFor(p); } catch (e) { if (failureKind(e)) stop = e; throw e; }
     } });
 }
 
@@ -112,16 +131,12 @@ async function main() {
   }
   await start("pick", env.CAROUSEL_PRODUCT ? "טוען את המוצר שנבחר ידנית" : "מחפש מוצר ובוחר תמונות");
   const p = await product();
-  if (geminiDown) {
-    console.error(geminiDown);
-    await failed("pick", "Gemini לא ענה, אין קרוסלה");
-    return note(GEMINI_DOWN);
-  }
+  if (stop) return geminiStop(stop, "pick");
   if (p && env.CAROUSEL_PRODUCT) {
     try {
       const why = await shotsFor(p, true);
       if (why !== true) { await failed("pick", "המוצר שנבחר לא מתאים לקרוסלה"); return note(`המוצר ${p.product_id} לא מתאים לקרוסלה (${why}).`); }
-    } catch (e) { console.error(e); await failed("pick", "Gemini לא ענה, אין קרוסלה"); return note(GEMINI_DOWN); }
+    } catch (e) { return geminiStop(e, "pick"); }
   }
   await done("pick", p ? "נבחר מוצר ותמונות לקרוסלה" : "לא נמצא היום מוצר מתאים, אין קרוסלה", env.CAROUSEL_PRODUCT ? undefined : { candidates });
   if (!p) return note("לא נמצא מוצר מתאים היום");
@@ -135,11 +150,7 @@ async function main() {
 
   await start("write", "Gemini כותב את הטקסטים");
   let w;
-  try { w = await writeCarousel(p, shots, fmt, { deps: { log } }); } catch (e) {
-    console.error(e);
-    await failed("write", "Gemini לא ענה, אין קרוסלה");
-    return note(GEMINI_DOWN);
-  }
+  try { w = await writeCarousel(p, shots, fmt, { deps }); } catch (e) { return geminiStop(e, "write"); }
   if (w.errors) {
     await failed("write", "הטקסטים לא עברו את הבדיקות, אין קרוסלה");
     skip(id, w.errors[0]);

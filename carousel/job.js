@@ -16,3 +16,10 @@ export const skipList = (carouselState, reelsState) => [...new Set([...notAgain(
 
 // The cover's trust pill: "4,285" sold, rating without the "%".
 export const trustOf = (p) => ({ sold: Number(p.lastest_volume).toLocaleString("en-US"), rating: parseFloat(p.evaluate_rate) });
+
+// The run's time budget: past it no new product attempt or Gemini call starts (Gemini once took 12 minutes to fail).
+export const BUDGET_MS = 20 * 60e3;
+export const overBudget = (start, now = Date.now(), ms = BUDGET_MS) => now - start > ms;
+
+// Why a step threw: "slow" (budget out), "gemini" (the Gemini call itself failed), or null (a bug or anything else).
+export const failureKind = (e) => (e?.slow ? "slow" : e?.gemini ? "gemini" : null);
