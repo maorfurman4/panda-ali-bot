@@ -92,11 +92,12 @@ export function weakness(p) {
 
 // The best seller with a video among the searches, skipping products already used. search(q) -> products.
 // accept(p): true, or why the product can't carry a reel after all (its video is too small or too short): the next one is tried.
-export async function pickProduct(queries, { used = [], search, accept = async () => true, maxQueries = Infinity, log = () => {} }) {
+// weak(p): the gate (the carousel passes its own, which needs no seller video).
+export async function pickProduct(queries, { used = [], search, accept = async () => true, maxQueries = Infinity, log = () => {}, weak = weakness }) {
   const skip = new Set(used.map(String));
   for (const q of queries.slice(0, maxQueries)) {
     const ok = (await search(q).catch((e) => (log(`${q}: ${e.message}`), [])))
-      .filter((p) => !skip.has(String(p.product_id)) && !weakness(p))
+      .filter((p) => !skip.has(String(p.product_id)) && !weak(p))
       .sort((a, b) => Number(b.lastest_volume) - Number(a.lastest_volume));
     log(`${q}: ${ok.length} qualify`);
     for (const p of ok) {

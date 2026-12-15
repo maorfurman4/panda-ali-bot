@@ -126,3 +126,16 @@ test("/reels/decide: AURA's approve needs x-aura-key (missing env 503, wrong or 
     await srv.close();
   }
 });
+
+test("/reels/decide: a row decide refuses (not a reel, e.g. a carousel) answers 400 and nothing is decided", async () => {
+  const { bot } = setup();
+  const reels = Object.assign(async () => {}, { decide: async () => ({ refused: true }) });
+  const srv = await listen(createApp({ bot, mode: "webhook", webhookSecret: "s3cr3t_Token-1", reels, decideSecret: "a-long-random-test-secret" }));
+  try {
+    const r = await fetch(`${srv.base}/reels/decide`, { method: "POST", headers: { "content-type": "application/json", "x-aura-key": "a-long-random-test-secret" }, body: JSON.stringify({ id: 3, action: "approve" }) });
+    assert.equal(r.status, 400);
+    assert.equal((await r.json()).ok, false);
+  } finally {
+    await srv.close();
+  }
+});

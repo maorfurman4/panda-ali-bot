@@ -33,7 +33,8 @@ const reelsApi = mode === "webhook" && process.env.REELS_BOT_TOKEN && process.en
 let reels = null;
 if (reelsApi) {
   const { createReelsHandler } = await import("./reels.js");
-  const { publishReel } = await import("./meta.js");
+  const { publishReel, publishCarousel } = await import("./meta.js");
+  const { carouselStore } = await import("./carousel/store.js");
   // The file's address holds the bot token: it is never printed.
   const download = async (fileId) => {
     const { file_path } = await reelsApi.getFile(fileId);
@@ -42,7 +43,9 @@ if (reelsApi) {
     return Buffer.from(await res.arrayBuffer());
   };
   const publish = (bytes, caption, { only }) => publishReel(bytes, caption, { token: process.env.META_PAGE_TOKEN, igId: process.env.META_IG_ID, pageId: process.env.META_PAGE_ID, only });
-  reels = createReelsHandler({ api: reelsApi, ownerId: process.env.ADMIN_USER_ID, publish, download });
+  // The daily carousel's publish / skip buttons (scripts/daily-carousel.js): same Meta values, drafts in Supabase.
+  const carousel = (urls, caption, alts, { only }) => publishCarousel(urls, caption, alts, { token: process.env.META_PAGE_TOKEN, igId: process.env.META_IG_ID, pageId: process.env.META_PAGE_ID, only });
+  reels = createReelsHandler({ api: reelsApi, ownerId: process.env.ADMIN_USER_ID, publish, download, carousels: carouselStore(), publishCarousel: carousel });
 }
 const app = createApp({ bot, mode, webhookSecret: mode === "webhook" ? WEBHOOK_SECRET : undefined, reels });
 

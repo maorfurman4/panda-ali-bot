@@ -35,6 +35,7 @@ export function createApp({ bot, mode, webhookSecret, reels = null, decideSecret
       const reply = (body) => res.headersSent || res.json(body);
       try {
         const r = await reels.decide({ id }, action, "aura", { answer: async () => reply({ ok: true }) });
+        if (r.refused) return res.status(400).json({ ok: false, error: "not a reel: decide it in Telegram" });
         reply(r.already ? { ok: true, already: true } : { ok: true });
       } catch (e) {
         console.error(`reels/decide ${id}: ${e.message}`);

@@ -41,12 +41,40 @@ async function facebook(bytes, caption, { fetch, token, pageId }) {
   return { id: start.video_id };
 }
 
-// only: "facebook" on a retry, so a platform already published isn't posted twice.
-export async function publishReel(bytes, caption, { fetch = globalThis.fetch, token, igId, pageId, only = null, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+// Runs each platform's job, never throws: {platform: {ok, id|error}} with the token scrubbed from errors.
+async function settle(jobs, only, token) {
   const missing = !token ? "META_PAGE_TOKEN" : null;
-  const jobs = { instagram: () => (igId ? instagram(bytes, caption, { fetch, token, igId, sleep }) : Promise.reject(new Error("META_IG_ID is missing"))), facebook: () => (pageId ? facebook(bytes, caption, { fetch, token, pageId }) : Promise.reject(new Error("META_PAGE_ID is missing"))) };
   const names = Object.keys(jobs).filter((p) => !only || p === only);
   const settled = await Promise.allSettled(names.map((p) => (missing ? Promise.reject(new Error(`${missing} is missing`)) : jobs[p]())));
   const clean = (m) => (token ? String(m).split(token).join("***") : String(m));
   return Object.fromEntries(names.map((p, i) => [p, settled[i].status === "fulfilled" ? { ok: true, id: settled[i].value.id } : { ok: false, error: clean(settled[i].reason?.message ?? "error") }]));
+}
+
+// only: "facebook" on a retry, so a platform already published isn't posted twice.
+export async function publishReel(bytes, caption, { fetch = globalThis.fetch, token, igId, pageId, only = null, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  return settle({ instagram: () => (igId ? instagram(bytes, caption, { fetch, token, igId, sleep }) : Promise.reject(new Error("META_IG_ID is missing"))), facebook: () => (pageId ? facebook(bytes, caption, { fetch, token, pageId }) : Promise.reject(new Error("META_PAGE_ID is missing"))) }, only, token);
+}
+
+async function instagramCarousel(urls, caption, alts, { fetch, token, igId, sleep }) {
+  const children = (withAlt) => Promise.all(urls.map((image_url, i) => call(fetch, `${GRAPH}/${igId}/media`, { token, json: { image_url, is_carousel_item: true, ...(withAlt ? { alt_text: alts[i] } : {}) } })));
+  // Meta may reject alt_text, and not always by name ("Invalid parameter"): on any child failure redo every child once without it.
+  const kids = await children(true).catch(() => children(false));
+  const parent = await call(fetch, `${GRAPH}/${igId}/media`, { token, json: { media_type: "CAROUSEL", children: kids.map((k) => k.id).join(","), caption } });
+  for (let i = 0; i < IG_WAIT_TRIES; i++) {
+    const { status_code: s } = await call(fetch, `${GRAPH}/${parent.id}?fields=status_code`, { token });
+    if (s === "FINISHED") return { id: (await call(fetch, `${GRAPH}/${igId}/media_publish`, { token, json: { creation_id: parent.id } })).id };
+    if (s === "ERROR" || s === "EXPIRED") throw new Error(`Instagram processing ${s}`);
+    await sleep(IG_WAIT_MS);
+  }
+  throw new Error("Instagram still processing after 5 minutes");
+}
+
+async function facebookCarousel(urls, caption, { fetch, token, pageId }) {
+  const photos = await Promise.all(urls.map((url) => call(fetch, `${GRAPH}/${pageId}/photos`, { token, json: { url, published: false } })));
+  return call(fetch, `${GRAPH}/${pageId}/feed`, { token, json: { message: caption, attached_media: photos.map((p) => ({ media_fbid: p.id })) } });
+}
+
+// Same result shape as publishReel. urls: 5 public JPEG URLs; alts: matching alt texts.
+export async function publishCarousel(urls, caption, alts, { fetch = globalThis.fetch, token, igId, pageId, only = null, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  return settle({ instagram: () => (igId ? instagramCarousel(urls, caption, alts, { fetch, token, igId, sleep }) : Promise.reject(new Error("META_IG_ID is missing"))), facebook: () => (pageId ? facebookCarousel(urls, caption, { fetch, token, pageId }) : Promise.reject(new Error("META_PAGE_ID is missing"))) }, only, token);
 }
