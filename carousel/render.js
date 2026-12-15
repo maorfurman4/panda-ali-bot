@@ -18,6 +18,7 @@ export async function renderSlides(spec, outDir, { chrome = process.env.CHROME }
     await run(chrome, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-sandbox", "--force-device-scale-factor=1",
       "--window-size=1080,1350", `--screenshot=${base}.png`, pathToFileURL(`${base}.html`).href], { timeout: 60000 });
     await sharp(`${base}.png`).jpeg({ quality: 85 }).toFile(`${base}.jpg`);
+    fs.rmSync(`${base}.html`); fs.rmSync(`${base}.png`);
     files.push(`${base}.jpg`);
   }
   return files;

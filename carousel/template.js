@@ -13,7 +13,7 @@ const CSS = `
 html,body{width:1080px;height:1350px;overflow:hidden}
 body{background:#FFF6E6;font-family:Heebo,HeeboFile,sans-serif;color:#141414;direction:rtl;position:relative;padding:64px 72px}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:34px;font-weight:800}
-h1{font-size:84px;font-weight:900;line-height:1.08;margin-top:26px;letter-spacing:-1px}
+h1{text-wrap:balance;font-size:84px;font-weight:900;line-height:1.08;margin-top:26px;letter-spacing:-1px}
 h1 mark{background:linear-gradient(transparent 55%,#FFD23F 55%);color:inherit;padding:0 6px}
 p{font-size:40px;font-weight:500;line-height:1.35;margin-top:22px;color:#333}
 .card{position:absolute;background:#fff;border:6px solid #141414;border-radius:36px;box-shadow:16px 16px 0 #141414;overflow:hidden}
@@ -47,6 +47,7 @@ function highlight(q) {
 
 export function slidesHtml({ texts, teasers, trust, images, sizes }) {
   const { cover, uses, close } = texts;
+  if (!Array.isArray(uses) || uses.length < 3) throw new Error("carousel needs at least 3 use slides");
   const peek = (i) => images.uses[i - 1];
   const slides = [
     page(`<h1 style="margin-top:50px;font-size:92px">${highlight(cover.question)}</h1><p style="font-size:46px;font-weight:700;color:#141414">הכירו את ${esc(cover.name)}.</p><div class=trust>${esc(trust.sold)} כבר קנו · ${esc(trust.rating)}% מרוצים</div>`
@@ -63,7 +64,7 @@ export function slidesHtml({ texts, teasers, trust, images, sizes }) {
         : card(images.uses[k], 170, 640, 560, 540));
     slides.push(page(body, { teaser: teasers[i - 1], peek: i < 5 ? peek(i) : undefined }));
   });
-  slides.push(page(`<h1 style="margin-top:90px;font-size:88px">${esc(close.send)}</h1><p style="font-size:42px;margin-top:30px">ושמרו גם לעצמכם, לפעם הבאה.</p><div style="margin-top:50px;background:#141414;color:#FFF6E6;border-radius:36px;padding:40px 46px;font-size:46px;font-weight:800;line-height:1.3;width:620px">הקישור לערוץ הדילים נמצא בביו</div>`
+  slides.push(page(`<h1 style="margin-top:90px;font-size:88px">${highlight(close.send)}</h1><p style="font-size:42px;margin-top:30px">ושמרו גם לעצמכם, לפעם הבאה.</p><div style="margin-top:50px;background:#141414;color:#FFF6E6;border-radius:36px;padding:40px 46px;font-size:46px;font-weight:800;line-height:1.3;width:620px">הקישור לערוץ הדילים נמצא בביו</div>`
     + `<div class=pd style="width:280px;height:280px;left:80px;bottom:150px;transform:rotate(-6deg)"><img src="${url(path.join(ASSETS, "panda-bags.png"))}"></div>`));
   return slides;
 }

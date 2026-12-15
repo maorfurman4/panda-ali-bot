@@ -4,10 +4,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
+import { fileURLToPath } from "node:url";
 import { slidesHtml } from "../carousel/template.js";
 import { renderSlides } from "../carousel/render.js";
 
-const fx = (n) => path.resolve("test/fixtures", n);
+const fx = (n) => fileURLToPath(new URL(`./fixtures/${n}`, import.meta.url));
 const spec = {
   texts: {
     cover: { question: "עדיין קונים ניילון נצמד?", name: "מכסי סיליקון <נמתחים>" },
@@ -51,6 +52,12 @@ test("renderSlides: five 1080x1350 jpgs", { skip: !chrome, timeout: 120000 }, as
   assert.equal(files.length, 5);
   for (const f of files) {
     const m = await sharp(f).metadata();
+    assert.deepEqual(fs.readdirSync(out).sort(), [1, 2, 3, 4, 5].map((n) => `slide${n}.jpg`));
     assert.deepEqual([m.format, m.width, m.height], ["jpeg", 1080, 1350]);
   }
+});
+
+test("slidesHtml: throws with fewer than 3 uses; close headline highlighted", () => {
+  assert.throws(() => slidesHtml({ ...spec, texts: { ...spec.texts, uses: spec.texts.uses.slice(0, 2) } }));
+  assert.ok(slidesHtml(spec)[4].includes("<mark>"));
 });
