@@ -20,7 +20,7 @@ const fake = (writes, checks = [{ ok: true, problems: [] }]) => {
 };
 const good = () => ({
   ...structuredClone(EXAMPLES[0]).texts,
-  line: EXAMPLES[0].line, tags: EXAMPLES[0].tags,
+  line: EXAMPLES[0].line, tags: [...EXAMPLES[0].tags],
   alts: ["a", "b", "c", "d", "e"],
 });
 const P = { product_title: "silicone lids", lastest_volume: 4285, evaluate_rate: "98%" };
@@ -64,11 +64,34 @@ test("two bad answers return errors", async () => {
 });
 
 test("wrong alts count, too many tags or a price in the line are problems", async () => {
-  for (const f of [(o) => { o.alts = ["a"]; }, (o) => { o.tags = ["a", "b", "c", "d", "e", "f"]; }, (o) => { o.line = "רק 9 ₪"; }, (o) => { o.tags = ["#דילים"]; }]) {
+  for (const f of [(o) => { o.alts = ["a"]; }, (o) => { o.tags = ["a", "b", "c", "d", "e", "f"]; }, (o) => { o.line = "רק 9 ₪"; },
+    (o) => { o.alts[2] = "חובה לראות"; }, (o) => { o.alts[0] = "מכסה 🥗"; }, (o) => { o.alts[1] = "רק 20 שקל"; },
+    (o) => { o.tags[1] = "גלו"; }, (o) => { o.tags[0] = "דילים🔥"; }, (o) => { o.tags[0] = "שני מילים"; }, (o) => { o.line = "ולא תאמינו כמה זה פשוט."; }]) {
     const bad = good(); f(bad);
     const r = await writeCarousel(P, SHOTS, "uses", { deps: fake([bad]) });
     assert.ok(r.errors?.length, JSON.stringify(bad));
   }
+});
+
+test("whole-word matching: a word that only contains a banned phrase is fine; a non-string line does not throw", async () => {
+  const ok = good(); ok.line = "גלויות, צנצנות וקערות, בלי ניילון נצמד."; ok.alts[0] = "גלויות על השולחן";
+  assert.equal((await writeCarousel(P, SHOTS, "uses", { deps: fake([ok]) })).errors, undefined);
+  const num = good(); num.line = 5;
+  const r = await writeCarousel(P, SHOTS, "uses", { deps: fake([num]) });
+  assert.equal(r.line, "5");
+});
+
+test("every example passes the writer's local checks", async () => {
+  for (const e of EXAMPLES) {
+    const r = await writeCarousel(P, SHOTS, e.format, { deps: fake([{ ...e.texts, line: e.line, tags: e.tags, alts: ["א", "ב", "ג", "ד", "ה"] }]) });
+    assert.equal(r.errors, undefined, `${e.product}: ${r.errors}`);
+  }
+});
+
+test("prompts allow how-to-use know-how but forbid invented features", async () => {
+  const d = fake([good()]);
+  await writeCarousel(P, SHOTS, "uses", { deps: d });
+  for (const c of d.calls) assert.match(textOf(c.body), /never product features, specs, compatibility, safety claims, statistics or results/);
 });
 
 test("malformed JSON is a problem, not a throw; a call failure rethrows", async () => {

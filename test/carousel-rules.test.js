@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FORMATS, formatFor, carouselWeakness, textProblems, teasers, caption } from "../carousel/rules.js";
+import { FORMATS, formatFor, carouselWeakness, textProblems, teasers, caption, plainProblems } from "../carousel/rules.js";
 
 const clean = () => ({
   cover: { question: "עדיין קונים ניילון נצמד?", name: "מכסי הסיליקון הנמתחים" },
@@ -71,4 +71,12 @@ test("teasers rotate, 4 items", () => {
 test("caption", () => {
   assert.match(caption({ line: "מכסי סיליקון", tags: ["#a"] }), /הקישור לערוץ הדילים בביו/);
   assert.throws(() => caption({ line: "x", tags: ["#1", "#2", "#3", "#4", "#5", "#6"] }));
+  assert.match(caption({ line: "x", tags: ["דילים", "#עליאקספרס"] }), /\n#דילים #עליאקספרס$/);
+});
+
+test("plainProblems: whole-word banned, price, emoji", () => {
+  assert.deepEqual(plainProblems("line", "מכסים לכל קערה"), []);
+  assert.deepEqual(plainProblems("line", "וגלו עוד"), ['line: banned "גלו"']);
+  assert.deepEqual(plainProblems("line", "גלויות"), []);
+  assert.deepEqual(plainProblems("alt", "רק 9 ₪ 🔥"), ["alt: price", "alt: emoji"]);
 });

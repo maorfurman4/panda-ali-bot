@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { geminiAny, SCRIPT_MODELS } from "../reel-style3.js";
-import { textProblems, BANNED } from "./rules.js";
+import { textProblems, plainProblems, BANNED } from "./rules.js";
 
 const EXAMPLES = JSON.parse(readFileSync(new URL("./examples.json", import.meta.url)));
 
@@ -15,13 +15,14 @@ const RULES = `Writing rules (Hebrew, for an Israeli Instagram audience):
 - Voice: a friend recommending a product. Factual, NO humor. Always plural address (קונים, שלחו, שמרו). Plain, natural, grammatically correct modern Hebrew (e.g. "את הבא לא תנחשו", never "ניחשתם").
 - Every line must make sense on its own. No line may refer to something not said in it (like "עושים את אותה עבודה").
 - Never state a number or promise not visible in the photo or product data.
+- Tips may add general how-to-use know-how (how to apply, clean, store or place it), but never product features, specs, compatibility, safety claims, statistics or results not visible in the photo or given in the product data.
 - Cover: "question" is a question or a problem only; "name" is the product name (shown as "הכירו את <name>."). The cover never says what the product does, never a use, never an explanation.
-- Each use slide: "title" ends with exactly one emoji; "tip" starts with "💡 " and gives one real, non-obvious piece of know-how that the photo does not show.
+- Each use slide: "title" ends with exactly one emoji; "tip" starts with "💡 " and gives one real, non-obvious how-to-use tip about that slide's title subject.
 - No emoji anywhere else: not in the cover, the close, the caption line, the hashtags or the alt texts.
 - No price anywhere.
 - Banned phrases: ${BANNED.map((b) => `"${b}"`).join(", ")}. Also avoid AI-sounding labels and clichés.
 - "close.send" starts with "שלחו למי ש".
-- "line": one caption sentence about the product, not repeating the slides. "tags": at most 5 Hebrew hashtags, without "#".
+- "line": one caption sentence about the product, not repeating the slides and not a label. "tags": at most 5 Hebrew hashtags, one word each, without "#".
 - "alts": exactly 5 short Hebrew descriptions of the 5 slides (cover, 3 use slides, close), for screen readers.`;
 
 const SCHEMA = {
@@ -59,7 +60,7 @@ const checkPrompt = (p, shots, format, out) => `You check the Hebrew texts of an
 ${facts(p, shots, format)}
 
 ${RULES}
-In particular: every line must make sense on its own, and never state a number or promise not visible in the photo or product data. Also check the Hebrew grammar and that it sounds natural.
+In particular: every line must make sense on its own, and never state a number or promise not visible in the photo or product data. Tips may give general how-to-use know-how, but flag any product feature, spec, compatibility, safety claim, statistic or result that is not visible in the photo or given in the product data. Flag a tip that is not about its own slide's title. Also check the Hebrew grammar and that it sounds natural.
 
 Texts (JSON):
 ${JSON.stringify(out)}
@@ -75,15 +76,21 @@ function localProblems(o, nUses) {
   if (Array.isArray(o.uses) && o.uses.length !== nUses) out.push(`uses: needs exactly ${nUses}, has ${o.uses.length}`);
   const line = String(o.line ?? "").trim();
   if (!line) out.push("line: empty");
-  if (/\p{Extended_Pictographic}/u.test(line)) out.push("line: emoji");
-  if (/₪|שקל/.test(line)) out.push("line: price");
-  for (const b of BANNED) if (line.includes(b)) out.push(`line: banned "${b}"`); // shortcut: substring match, unlike textProblems' whole-word match
+  out.push(...plainProblems("line", line));
   const tags = Array.isArray(o.tags) ? o.tags : [];
   if (!tags.length || tags.length > 5) out.push(`tags: needs 1 to 5, has ${tags.length}`);
-  if (tags.some((t) => typeof t !== "string" || !t.trim() || /[#\s]|\p{Extended_Pictographic}/u.test(t))) out.push("tags: each a single word, no # and no emoji");
+  tags.forEach((t, i) => {
+    const s = String(t ?? "").trim();
+    if (!s || /\s/.test(s)) out.push(`tag${i + 1}: needs one word`);
+    out.push(...plainProblems(`tag${i + 1}`, s));
+  });
   const alts = Array.isArray(o.alts) ? o.alts : [];
-  if (alts.length !== 5 || alts.some((a) => typeof a !== "string" || !a.trim())) out.push(`alts: needs 5 non-empty texts, has ${alts.length}`);
-  if (alts.some((a) => /\p{Extended_Pictographic}/u.test(a))) out.push("alts: emoji");
+  if (alts.length !== 5) out.push(`alts: needs 5, has ${alts.length}`);
+  alts.forEach((a, i) => {
+    const s = String(a ?? "").trim();
+    if (!s) out.push(`alt${i + 1}: empty`);
+    out.push(...plainProblems(`alt${i + 1}`, s));
+  });
   return out;
 }
 
@@ -101,7 +108,7 @@ export async function writeCarousel(p, shots, format, { examples = EXAMPLES, fee
       if (!c || typeof c.ok !== "boolean") problems = ["checker: no valid answer"];
       else if (!c.ok || c.problems?.length) problems = (c.problems?.length ? c.problems : ["checker: not ok"]).map((x) => `checker: ${x}`);
     }
-    if (!problems.length) return { texts: { cover: o.cover, uses: o.uses, close: o.close }, line: o.line.trim(), tags: o.tags, alts: o.alts };
+    if (!problems.length) return { texts: { cover: o.cover, uses: o.uses, close: o.close }, line: String(o.line).trim(), tags: o.tags.map((t) => String(t).trim()), alts: o.alts };
     deps.log?.(`carousel write try ${tries} rejected: ${problems.join("; ")}`);
   }
   return { errors: problems };

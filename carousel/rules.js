@@ -25,6 +25,14 @@ const TIP = "💡 ";
 const BANNED_RE = BANNED.map((b) => [b, new RegExp(`(?<![א-ת])[והשלב]?${b}(?![א-ת])`)]);
 const MIN_USES = 3;
 
+// Banned (whole word), price and emoji problems of one free-text field: the caption line, a tag, an alt text.
+export function plainProblems(label, s) {
+  const out = BANNED_RE.filter(([, re]) => re.test(s)).map(([b]) => `${label}: banned "${b}"`);
+  if (/₪|שקל/.test(s)) out.push(`${label}: price`);
+  if (emojis(s).length) out.push(`${label}: emoji`);
+  return out;
+}
+
 export function textProblems({ cover, uses, close } = {}) {
   const out = [];
   const str = (x) => String(x ?? "").trim();
@@ -58,5 +66,5 @@ export const teasers = (day) => TEASERS.map((_, i) => TEASERS[(day + i) % TEASER
 
 export function caption({ line, tags }) {
   if (tags.length > 5) throw new Error(`caption: ${tags.length} hashtags, max 5`);
-  return [line, "הקישור לערוץ הדילים בביו", tags.join(" ")].filter(Boolean).join("\n\n");
+  return [line, "הקישור לערוץ הדילים בביו", tags.map((t) => (t.startsWith("#") ? t : `#${t}`)).join(" ")].filter(Boolean).join("\n\n");
 }
