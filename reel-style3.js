@@ -307,6 +307,8 @@ export async function gemini(model, body, { fetch = globalThis.fetch, env = proc
     // caller moves to the next model.
     if ((r.status === 429 && i < 3) || (r.status === 503 && i < 1)) {
       const wait = Number(String(JSON.stringify(j)).match(/retry in ([\d.]+)s|"retryDelay":"(\d+)s"/)?.slice(1).find(Boolean) ?? 30);
+      // over 2 minutes is the daily quota (Google said "retry in 54252s" on 2026-12-15): fail now, the caller tries the next model
+      if (wait > 120) throw new Error(`gemini ${model}: ${r.status} daily quota used up (retry in ${Math.ceil(wait)} s)`);
       log(`gemini ${model}: ${r.status}, waiting ${Math.ceil(wait)} s`);
       await sleep((Math.ceil(wait) + 2) * 1000);
       continue;
