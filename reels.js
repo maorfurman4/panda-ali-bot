@@ -75,7 +75,8 @@ export async function recordPreview({ api, owner, sent, text = POST_TEXT, title,
 
 // carousels / publishCarousel (optional): the daily carousel's buttons (cpub#<id>, cskip#<id>; scripts/daily-carousel.js).
 // carousels: carouselStore() (carousel/store.js); publishCarousel(urls, caption, alts, { only }) (meta.js).
-export function createReelsHandler({ api, ownerId, publish, download, report = aura, approvals = supabaseApprovals(), carousels = null, publishCarousel = null, carouselReport = auraCarousel }) {
+// postCarousel(draft) (optional): posts it to the deals chat on the first press; false = nothing to post (carousel/deals-post.js).
+export function createReelsHandler({ api, ownerId, publish, download, report = aura, approvals = supabaseApprovals(), carousels = null, publishCarousel = null, carouselReport = auraCarousel, postCarousel = null }) {
   const owner = String(ownerId);
   const working = new Set(); // previews being published right now: a second press waits for nothing
   const fromOwner = (x) => String(x?.from?.id) === owner;
@@ -166,6 +167,11 @@ export function createReelsHandler({ api, ownerId, publish, download, report = a
       if (!retry) await closeRow("approved");
       const only = retry === "all" ? null : retry;
       await publishing({ messageId, only, go: async () => publishCarousel(draft.image_urls, draft.caption, draft.alts, { only }), retryOf: (p) => `cpub#${id}:${p ?? "all"}`, rep: carouselReport, answer });
+      // The deals chat gets it once, on the first press; a retry is for Instagram/Facebook only.
+      if (postCarousel && !retry) {
+        const line = await postCarousel(draft).then((done) => done && "✅ ערוץ הדילים: פורסם", (e) => `❌ ערוץ הדילים: נכשל (${e.message})`);
+        if (line) await api.sendMessage(owner, line);
+      }
     } finally {
       working.delete(messageId);
     }

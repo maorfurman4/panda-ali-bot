@@ -45,7 +45,12 @@ if (reelsApi) {
   const publish = (bytes, caption, { only }) => publishReel(bytes, caption, { token: process.env.META_PAGE_TOKEN, igId: process.env.META_IG_ID, pageId: process.env.META_PAGE_ID, only });
   // The daily carousel's publish / skip buttons (scripts/daily-carousel.js): same Meta values, drafts in Supabase.
   const carousel = (urls, caption, alts, { only }) => publishCarousel(urls, caption, alts, { token: process.env.META_PAGE_TOKEN, igId: process.env.META_IG_ID, pageId: process.env.META_PAGE_ID, only });
-  reels = createReelsHandler({ api: reelsApi, ownerId: process.env.ADMIN_USER_ID, publish, download, carousels: carouselStore(), publishCarousel: carousel });
+  // The deals bot's chat gets a published list carousel too, once DEALS_BOT_TOKEN and DEALS_CHAT_ID are set on Render.
+  const { DEALS_BOT_TOKEN, DEALS_CHAT_ID } = process.env;
+  const dealsApi = DEALS_BOT_TOKEN && DEALS_CHAT_ID ? new (await import("grammy")).Api(DEALS_BOT_TOKEN) : null;
+  const { postCarouselToDeals } = await import("./carousel/deals-post.js");
+  const postCarousel = dealsApi && ((draft) => postCarouselToDeals(dealsApi, DEALS_CHAT_ID, draft));
+  reels = createReelsHandler({ api: reelsApi, ownerId: process.env.ADMIN_USER_ID, publish, download, carousels: carouselStore(), publishCarousel: carousel, postCarousel });
 }
 const app = createApp({ bot, mode, webhookSecret: mode === "webhook" ? WEBHOOK_SECRET : undefined, reels });
 

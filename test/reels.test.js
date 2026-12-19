@@ -337,6 +337,33 @@ test("carousel: Instagram fails: ✅/❌ per platform, a cpub#7:instagram retry 
   assert.equal(of("editMessageReplyMarkup").at(-1).args[2].reply_markup.inline_keyboard[0][0].text, "✅ פורסם");
 });
 
+test("carousel: the first cpub#7 also posts it to the deals chat once; a retry does not post again", async () => {
+  const { api, of } = fakeApi();
+  const d = fakeDrafts();
+  const posted = [];
+  const run = withCarousel(api, d.carousels, async (_u, _c, _a, opts) => (opts.only ? { [opts.only]: { ok: true } } : { instagram: { ok: false, error: "x" }, facebook: { ok: true } }), { postCarousel: async (draft) => (posted.push(draft.id), true) });
+  await run(cpress("cpub#7"));
+  await run(cpress("cpub#7:instagram"));
+  assert.deepEqual(posted, [7]);
+  assert.ok(of("sendMessage").some((c) => /✅ ערוץ הדילים: פורסם/.test(c.args[1])));
+});
+
+test("carousel: the deals chat post failing is reported and does not stop the Instagram publish", async () => {
+  const { api, of } = fakeApi();
+  const d = fakeDrafts();
+  let n = 0;
+  await withCarousel(api, d.carousels, async () => (n++, okBoth()), { postCarousel: async () => { throw new Error("chat not found"); } })(cpress("cpub#7"));
+  assert.equal(n, 1);
+  assert.ok(of("sendMessage").some((c) => /❌ ערוץ הדילים: נכשל \(chat not found\)/.test(c.args[1])));
+  assert.equal(of("editMessageReplyMarkup").at(-1).args[2].reply_markup.inline_keyboard[0][0].text, "✅ פורסם");
+});
+
+test("carousel: a draft with nothing to post to the deals chat (postCarousel -> false) sends no deals line", async () => {
+  const { api, of } = fakeApi();
+  await withCarousel(api, fakeDrafts().carousels, okBoth, { postCarousel: async () => false })(cpress("cpub#7"));
+  assert.ok(!of("sendMessage").some((c) => /ערוץ הדילים/.test(c.args[1])));
+});
+
 test("carousel: both platforms fail: the retry (cpub#7:all) republishes both without a new claim", async () => {
   const { api, of } = fakeApi();
   const d = fakeDrafts();
