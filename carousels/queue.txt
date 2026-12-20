@@ -1,0 +1,7 @@
+carousels/2026-12-20-bedroom|יום 8
+carousels/2026-12-20-pets|יום 9
+carousels/2026-12-20-parents|יום 10
+carousels/2026-12-20-fitness|יום 11
+carousels/2026-12-20-gaming|יום 12
+carousels/2026-12-20-camping|יום 13
+carousels/2026-12-20-phone|יום 14
