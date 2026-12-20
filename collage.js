@@ -31,14 +31,14 @@ export async function photoHash(url, { fetch = globalThis.fetch } = {}) {
   }
 }
 
-async function loadTile(url, fetch) {
+async function loadTile(url, fetch, [w, h]) {
   if (!/^https:\/\//i.test(url ?? "")) return null;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     if (!res.ok) return null;
     return await sharp(Buffer.from(await res.arrayBuffer()))
       // Light gray, not white: a white item on a see-through photo looked like an empty tile (owner's test, 2026-11-04).
-      .resize(TILE, TILE, { fit: "contain", background: "#f2f2f2" })
+      .resize(w, h, { fit: "contain", background: "#f2f2f2" })
       .flatten({ background: "#f2f2f2" })
       .png()
       .toBuffer();
@@ -48,9 +48,10 @@ async function loadTile(url, fetch) {
 }
 
 // badges: false for one product's own photos (the deals channel), where rank numbers would mean nothing.
-export async function makeCollage(urls, { fetch = globalThis.fetch, badges = true } = {}) {
+// tile: [width, height] of each picture (the 4:5 carousel slides), square by default.
+export async function makeCollage(urls, { fetch = globalThis.fetch, badges = true, tile: [W, H] = [TILE, TILE] } = {}) {
   if (!urls.length) return null;
-  const tiles = await Promise.all(urls.map((u) => loadTile(u, fetch)));
+  const tiles = await Promise.all(urls.map((u) => loadTile(u, fetch, [W, H])));
   if (!tiles.some(Boolean)) return null;
 
   const cols = urls.length === 4 ? 2 : Math.min(urls.length, 3);
@@ -58,13 +59,13 @@ export async function makeCollage(urls, { fetch = globalThis.fetch, badges = tru
   const layers = [];
   // Hebrew reads right to left, so rank 1 sits in the top-right corner.
   tiles.forEach((tile, i) => {
-    const left = (cols - 1 - (i % cols)) * TILE;
-    const top = Math.floor(i / cols) * TILE;
+    const left = (cols - 1 - (i % cols)) * W;
+    const top = Math.floor(i / cols) * H;
     if (tile) layers.push({ input: tile, left, top });
-    if (badges) layers.push({ input: badge(i + 1, BADGE_COLORS[i]), left: left + TILE - 96, top: top + 12 });
+    if (badges) layers.push({ input: badge(i + 1, BADGE_COLORS[i]), left: left + W - 96, top: top + 12 });
   });
 
-  return sharp({ create: { width: cols * TILE, height: rows * TILE, channels: 3, background: "#ffffff" } })
+  return sharp({ create: { width: cols * W, height: rows * H, channels: 3, background: "#ffffff" } })
     .composite(layers)
     .jpeg({ quality: 82 })
     .toBuffer();
