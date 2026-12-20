@@ -16,9 +16,10 @@ test("deals post: all the slides as one collage photo, then the title and a numb
   assert.equal(ok, true);
   assert.deepEqual(got[0], draft.image_urls.slice(0, 3)); // the cover and the 2 products; the closing "links in bio" slide stays on Instagram
   assert.equal(got[1].badges, false);
+  assert.equal(calls.length, 1); // one message: the collage with the links as its caption
   assert.equal(calls[0][0], "photo");
   assert.equal(calls[0][1], "-100");
-  assert.equal(calls.length, 2);
+  calls.push(["text", "-100", calls[0][3].caption]); // so the text check below reads the caption
   assert.equal(calls[1][1], "-100");
   assert.equal(calls[1][2], "🚗 2 דברים לרכב\n\n1. מחזיק טלפון\naff:https://www.aliexpress.com/item/111.html\n\n2. שואב אבק\naff:https://www.aliexpress.com/item/222.html");
 });
@@ -26,7 +27,7 @@ test("deals post: all the slides as one collage photo, then the title and a numb
 test("deals post: a link that fails falls back to the plain product URL", async () => {
   const { api, calls } = fake();
   await postCarouselToDeals(api, "-100", draft, async () => { throw new Error("api down"); }, async () => Buffer.from("jpg"));
-  assert.match(calls[1][2], /1\. מחזיק טלפון\nhttps:\/\/www\.aliexpress\.com\/item\/111\.html/);
+  assert.match(calls[0][3].caption, /1\. מחזיק טלפון\nhttps:\/\/www\.aliexpress\.com\/item\/111\.html/);
 });
 
 test("deals post: a draft without a product list (the old daily carousel) posts nothing", async () => {
@@ -40,4 +41,12 @@ test("deals post: when the collage can't be made, the slides go as an album", as
   await postCarouselToDeals(api, "-100", draft, async (u) => u, async () => null);
   assert.deepEqual(calls[0], ["album", "-100", draft.image_urls.slice(0, 3).map((media) => ({ type: "photo", media }))]);
   assert.equal(calls[1][0], "text");
+});
+
+test("deals post: links too long for a caption go in a second message under the collage", async () => {
+  const { api, calls } = fake();
+  const many = { ...draft, texts: { ...draft.texts, products: Array.from({ length: 12 }, (_, i) => ({ id: String(1000 + i), name: "מוצר עם שם ארוך מספיק כדי למלא שורה" })) } };
+  await postCarouselToDeals(api, "-100", many, async (u) => `https://s.click.aliexpress.com/e/_long_${u.slice(-12)}`, async () => Buffer.from("jpg"));
+  assert.deepEqual(calls.map((c) => c[0]), ["photo", "text"]);
+  assert.equal(calls[0][3].caption, undefined);
 });
