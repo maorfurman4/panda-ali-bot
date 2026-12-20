@@ -14,7 +14,7 @@ test("deals post: all the slides as one collage photo, then the title and a numb
   const collage = async (urls, opts) => ((got = [urls, opts]), Buffer.from("jpg"));
   const ok = await postCarouselToDeals(api, "-100", draft, async (url) => `aff:${url}`, collage);
   assert.equal(ok, true);
-  assert.deepEqual(got[0], draft.image_urls);
+  assert.deepEqual(got[0], draft.image_urls.slice(0, 3)); // the cover and the 2 products; the closing "links in bio" slide stays on Instagram
   assert.equal(got[1].badges, false);
   assert.equal(calls[0][0], "photo");
   assert.equal(calls[0][1], "-100");
@@ -38,6 +38,6 @@ test("deals post: a draft without a product list (the old daily carousel) posts 
 test("deals post: when the collage can't be made, the slides go as an album", async () => {
   const { api, calls } = fake();
   await postCarouselToDeals(api, "-100", draft, async (u) => u, async () => null);
-  assert.deepEqual(calls[0], ["album", "-100", draft.image_urls.map((media) => ({ type: "photo", media }))]);
+  assert.deepEqual(calls[0], ["album", "-100", draft.image_urls.slice(0, 3).map((media) => ({ type: "photo", media }))]);
   assert.equal(calls[1][0], "text");
 });
