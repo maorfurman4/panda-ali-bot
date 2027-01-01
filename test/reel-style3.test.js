@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   weakness, pickProduct, priceWords, priceSay, checkScript, sentences, sentenceEnds, timingProblems, cleanTail, nextTrack, markUsed,
-  queriesFor, QUERIES, END_SAY, POST_CTA, runPython,
+  queriesFor, QUERIES, END_SAY, POST_CTA, runPython, gemini, geminiAny,
 } from "../reel-style3.js";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
@@ -244,4 +244,26 @@ test("style 3: a product whose script failed is not picked again, and does not c
   const lists = { q: [{ ...P, product_id: 1005012977921632, lastest_volume: "9000" }, { ...P, product_id: 77, lastest_volume: "5000" }] };
   const p = await pickProduct(["q"], { used: notAgain(s), search: async (q) => lists[q] });
   assert.equal(String(p?.product_id), "77", "the next run takes another product");
+});
+
+// 2026-12-15: the daily quota ran out and Google said "retry in 54252s"; the run slept until GitHub killed it, silently.
+const quota = (wait) => async () => new Response(JSON.stringify({ error: { status: "RESOURCE_EXHAUSTED", message: `retry in ${wait}s` } }), { status: 429 });
+test("gemini: a 429 that asks to wait over 2 minutes fails at once (daily quota), without sleeping", async () => {
+  const slept = [];
+  await assert.rejects(gemini("m", {}, { fetch: quota(54252), sleep: async (ms) => slept.push(ms), env: {} }), /429|RESOURCE_EXHAUSTED/);
+  assert.deepEqual(slept, []);
+});
+test("gemini: a short 429 wait (per-minute limit) is still waited out", async () => {
+  const slept = [];
+  let n = 0;
+  const fetch = async () => (n++ ? new Response(JSON.stringify({ candidates: [] }), { status: 200 }) : quota(20)());
+  await gemini("m", {}, { fetch, sleep: async (ms) => slept.push(ms), env: {} });
+  assert.deepEqual(slept, [22000]);
+});
+test("geminiAny: a model out of daily quota moves straight to the next model", async () => {
+  const fetch = async (url) => (url.includes("/a:") ? quota(54252)() : new Response(JSON.stringify({ candidates: [{ ok: 1 }] }), { status: 200 }));
+  const slept = [];
+  const j = await geminiAny(["a", "b"], {}, { fetch, sleep: async (ms) => slept.push(ms), env: {} });
+  assert.deepEqual(j.candidates, [{ ok: 1 }]);
+  assert.deepEqual(slept, []);
 });
