@@ -827,6 +827,28 @@ test("fitsDevice: the car or phone a part is for isn't the part's brand", async 
   assert.equal(fitsDevice("שעון שיאומי", "Xiaomi"), false, "a Xiaomi watch is a Xiaomi");
 });
 
+test("a car named after 'לרכב' or a car part, without a 'ל' of its own, is the car the part is for (iCar V27 calipers, 2026-12-23)", async () => {
+  const { fitsDevice, namesCar, carYear } = await import("../format.js");
+  for (const [t, brand] of [["קליפרים לברקס icar v27", "iCar"], ["קליפרים לרכב icar v27", "iCar"], ["כיסוי מושב ל-iCar 03", "iCar"], ["קליפרים לרכב טויוטה קורולה", "Toyota"], ["רפידות בלם BYD אטו 3", "BYD"]]) {
+    assert.equal(namesCar(t), true, t);
+    assert.equal(fitsDevice(t, brand), true, t);
+  }
+  assert.equal(carYear("שטיחונים לרכב מאזדה 2019"), 2019);
+  for (const t of ["דגם מכונית פרארי", "בובת דולפין", "חולצת פורד", "מחזיק טלפון לרכב", "מצלמת דרך לרכב שיאומי", "מדבקות של מכבי חיפה", "כוס של הארי פוטר", "כוס של שרק", "צעיף ריאל מדריד"]) assert.equal(namesCar(t), false, t);
+  assert.equal(fitsDevice("מצלמת דרך לרכב שיאומי", "Xiaomi"), false, "a Xiaomi dash cam is a Xiaomi");
+  assert.equal(fitsDevice("מטען אנקר לרכב טויוטה", "Anker"), false, "the charger's own brand stays");
+});
+
+test("a car search that shows universal or only close parts asks to check the fit, not to pick a model", async () => {
+  const { formatCard, CAR_FIT_NOTE, MODELS_NOTE } = await import("../format.js");
+  const p = (product_title) => ({ product_id: "1", product_title, target_sale_price: "29", promotion_link: "https://s.click.aliexpress.com/e/_x", lastest_volume: "152" });
+  const card = (title, closest) => formatCard([p(title)], { query: "קליפרים לרכב icar v27", closest }).caption;
+  assert.ok(card("4Pcs Car Brake Caliper Cover", true).includes(CAR_FIT_NOTE));
+  assert.ok(card("Universal Car Brake Caliper Cover", false).includes(CAR_FIT_NOTE));
+  assert.ok(!card("Universal Car Brake Caliper Cover", false).includes(MODELS_NOTE));
+  assert.ok(card("Mud flaps for iCar V27", false).includes(MODELS_NOTE));
+});
+
 test("car years: the request's year on a car search, the years a title names, and which titles don't fit", async () => {
   const { carYear, namesCar, titleYears, wrongYear } = await import("../format.js");
   assert.equal(carYear("שטיחונים לקורולה 2012"), 2012);
