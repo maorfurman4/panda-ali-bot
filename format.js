@@ -649,16 +649,21 @@ const PHONES = "אייפון|iphone|גלקסי|galaxy|סמסונג|samsung|שי�
 // Israel's common models named alone ("שטיחונים לטוסון", "מגב לאוקטביה"), so the judges read the whole title and the card
 // says how to pick the model (2026-11-07). Left out: models that are everyday words here (גולף, פולו, ג'וק, קונה, מיני, לאון).
 const CAR_MODELS = "יאריס|yaris|ראב\\s?4|rav\\s?4|קאמרי|camry|פריוס|prius|היילקס|hilux|סי\\s?אייץ'?\\s?אר|c-?hr|טוסון|tucson|איוניק|ioniq|אלנטרה|elantra|סנטה\\s?פה|santa\\s?fe|i10|i20|i30|פיקנטו|picanto|ספורטאז'|sportage|סטוניק|stonic|נירו|niro|סורנטו|sorento|ev6|אוקטביה|octavia|פאביה|fabia|קודיאק|kodiaq|קארוק|karoq|קאמיק|kamiq|סופרב|אניאק|enyaq|סוויפט|swift|ויטרה|vitara|בלנו|baleno|איגניס|ignis|ג'ימני|jimny|אאוטלנדר|outlander|ספייס\\s?סטאר|space\\s?star|אטראז'|attrage|קשקאי|qashqai|מיקרה|micra|טיגואן|tiguan|פאסאט|passat|ארונה|arona|אטקה|ateca|סיוויק|civic|קליאו|clio|מגאן|megane|קפצ'ור|captur|קורסה|corsa|אסטרה|astra|סנדרו|sandero|דאסטר|מודל\\s?(?:3|y|s|x)|model\\s?(?:3|y)|cx-?\\d{1,2}|סיאט|קופרה|cupra|וולוו|volvo|אופל|opel|דאצ'יה|dacia|סיטרואן|citroen|לקסוס|lexus|פיאט|fiat|סקייוול|skywell";
-const CARS = "טויוטה|toyota|קורולה|corolla|מאזדה|mazda|יונדאי|hyundai|קיה|kia|טסלה|tesla|סקודה|skoda|פולקסווגן|volkswagen|ניסאן|nissan|הונדה|honda|שברולט|chevrolet|סובארו|subaru|מיצובישי|mitsubishi|פיג'ו|peugeot|רנו|renault|סוזוקי|suzuki|מרצדס|mercedes|אאודי|audi|פורד|ford|bmw|ב\\.?מ\\.?וו|byd|בי ?וואי ?די|ביי ?די|אטו ?3|atto ?3|סיגל|seagull|דולפין|dolphin|יואן|yuan|ג'יקו|jaecoo|אומודה|omoda|צ'רי|chery|טיגו|tiggo|ג'ילי|geely|זיקר|zeekr|אקספנג|xpeng|\\bmg\\b|אם ג'י|" + CAR_MODELS;
+const CARS = "טויוטה|toyota|קורולה|corolla|מאזדה|mazda|יונדאי|hyundai|קיה|kia|טסלה|tesla|סקודה|skoda|פולקסווגן|volkswagen|ניסאן|nissan|הונדה|honda|שברולט|chevrolet|סובארו|subaru|מיצובישי|mitsubishi|פיג'ו|peugeot|רנו|renault|סוזוקי|suzuki|מרצדס|mercedes|אאודי|audi|פורד|ford|bmw|ב\\.?מ\\.?וו|byd|בי ?וואי ?די|ביי ?די|אטו ?3|atto ?3|סיגל|seagull|דולפין|dolphin|יואן|yuan|ג'יקו|jaecoo|אומודה|omoda|צ'רי|chery|\\bi-?car\\b|icaur|אייקאר|איי קאר|טיגו|tiggo|ג'ילי|geely|זיקר|zeekr|אקספנג|xpeng|\\bmg\\b|אם ג'י|" + CAR_MODELS;
 const DEVICES = new RegExp(`(?:${PHONES}|${CARS})`);
-export const namesModel = (text = "") => new RegExp(`(?:(?<![א-ת])ל(?:-|\\s)?|של\\s+|\\bfor\\s+)${DEVICES.source}`, "i").test(text); // "ל-BYD" too
+// A car named without its own "ל" ("קליפרים לרכב icar v27", "קליפרים לברקס icar v27") was read as a brand, so only its own
+// items were allowed and the card came back empty (2026-12-23). Only next to a car word: alone, "דולפין" is a toy.
+const CAR_WORD = /(?<![א-ת])(?:ל?רכב|לאוטו|למכונית|[לה]?(?:ברקס(?:ים)?|בלם|בלמים|קא?ליפר(?:ים)?))(?![א-ת])|\bcaliper|\bcar parts?\b/i;
+const BARE_CAR = new RegExp(`(?<![א-תa-z\\d])(?:${CARS})(?![א-תa-z])`, "i");
+const bareCar = (text) => CAR_WORD.test(text) && BARE_CAR.test(text);
+export const namesModel = (text = "") => new RegExp(`(?:(?<![א-ת])ל(?:-|\\s)?|של\\s+|\\bfor\\s+)${DEVICES.source}`, "i").test(text) || bareCar(text); // "ל-BYD" too
 // The car or device a part is for isn't the part's brand: "מגב לטויוטה קורולה" read Toyota as the brand and said "מצאתי
 // מעט מוצרים של המותג שביקשתם" (owner's test, 2026-11-07).
 export const fitsDevice = (text = "", brand = "") => namesModel(text) && new RegExp(`(?:${DEVICES.source}|\\bapple\\b|\\bgoogle\\b)`, "i").test(brand); // the maker too: "Apple" for an iPhone case
 // A car's year (owner, 2026-11-07: 80-100% of model-specific car listings name their years or generation, free study of
 // 8 cars x 6 parts; a 2012 Corolla owner could get 2019+ mats). The request's year counts only on a car request.
 const CAR = new RegExp(`(?:(?<![א-ת])ל(?:-|\\s)?|של\\s+|\\bfor\\s+)(?:${CARS})`, "i");
-export const namesCar = (text = "") => CAR.test(text);
+export const namesCar = (text = "") => CAR.test(text) || bareCar(text);
 export function carYear(text = "") {
   const m = namesCar(text) && /(?<![\d.])(?:19[89]\d|20[0-3]\d)(?![\d.])/.exec(text);
   return m ? Number(m[0]) : null;
@@ -695,6 +700,8 @@ export function needsEnTitle(title = "", titleEn = "", request = {}) {
   return !has(title, he) && !has(title, en) && has(titleEn, en);
 }
 export const MODELS_NOTE = "📱 רוב המוצרים מגיעים לכמה דגמים: בדף המוצר בחרו את הדגם שלכם";
+// Universal or only close car parts: there is no model to pick, the size decides.
+export const CAR_FIT_NOTE = "🚗 חלק אוניברסלי או לדגם אחר: לפני הקנייה בדקו שהמידות מתאימות לרכב שלכם";
 export const COLORS_NOTE = "🎨 חלק מהמוצרים מגיעים במבחר צבעים: בדף המוצר בחרו את הצבע שביקשתם";
 // A brand search with few items of the brand: other brands fill the card, and the card says so (owner: always 4, 2026-11-03).
 export const FILL_NOTE = "מצאתי מעט מוצרים של המותג שביקשתם, הוספתי גם דומים ממותגים אחרים 👇";
@@ -759,10 +766,11 @@ function withBadges(p, [rating, sold]) {
 function buildCard(products, query, demo, reasons, closest, rare, weak, fakes) {
   // A car search without a year whose products name years: the card says to add it (instead of the model note).
   const yearNote = namesCar(query) && !carYear(query) && products.some((p) => titleYears(p.product_title).length);
+  const carFit = namesCar(query) && (closest || products.some((p) => /universal|אוניברסל/i.test(p.product_title ?? "")));
   const fill = !closest && products.some((p) => p.brandFill);
   const fake = products.some((p) => p.fakeCap) ? FAKE_SHOWN_NOTE : fakes ? fakeSkippedNote(typeof fakes === "string" ? fakes : undefined) : null;
   const sizes = products.some((p) => manySizes(p.product_title)) ? SIZES_NOTE : null;
-  const lines = [`🔎 <b>${esc(clip(oneLine(query), QUERY_MAX))}</b>${demo ? " [דמו – תוצאות קבועות]" : ""}`, ...(closest ? [rare ? RARE_NOTE : CLOSEST_NOTE] : []), ...(fill ? [FILL_NOTE] : []), ...(fake ? [fake] : []), ...(sizes ? [sizes] : []), ...(weak && !closest ? [WEAK_NOTE] : []), ...(named(query).length ? [COLORS_NOTE] : []), ...(yearNote ? [YEAR_NOTE] : namesModel(query) ? [MODELS_NOTE] : []), ...(lookalikeBrand(query) ? [LOOKALIKE_NOTE] : [])];
+  const lines = [`🔎 <b>${esc(clip(oneLine(query), QUERY_MAX))}</b>${demo ? " [דמו – תוצאות קבועות]" : ""}`, ...(closest ? [rare ? RARE_NOTE : CLOSEST_NOTE] : []), ...(fill ? [FILL_NOTE] : []), ...(fake ? [fake] : []), ...(sizes ? [sizes] : []), ...(weak && !closest ? [WEAK_NOTE] : []), ...(named(query).length ? [COLORS_NOTE] : []), ...(carFit && closest ? [CAR_FIT_NOTE] : yearNote ? [YEAR_NOTE] : carFit ? [CAR_FIT_NOTE] : namesModel(query) ? [MODELS_NOTE] : []), ...(lookalikeBrand(query) ? [LOOKALIKE_NOTE] : [])];
   products.forEach((p, i) => {
     const link = /^https?:\/\//i.test(p.promotion_link ?? "") ? p.promotion_link : null;
     const sold = soldText(p.lastest_volume);

@@ -827,6 +827,11 @@ test("slangHints: wordings from the 33-category final check (2026-11-06)", async
   has("רובוט שואב", /smart robot vacuum/);
 });
 
+test("slangHints: קליפרים are brake caliper covers, never hair clippers (iCar V27, 2026-12-23)", async () => {
+  const { slangHints } = await import("../query.js");
+  for (const t of ["קליפרים לרכב icar v27", "קליפרים לברקס icar v27", "כיסוי קליפר לטויוטה", "כיסויי קאליפר"]) assert.match(slangHints(t).join(" "), /car brake caliper covers/, t);
+});
+
 test("slangHints: wordings from the 500-search check (2026-11-06)", async () => {
   const { slangHints } = await import("../query.js");
   const has = (t, re) => assert.match(slangHints(t).join(" "), re, t);
