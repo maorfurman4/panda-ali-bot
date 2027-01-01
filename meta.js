@@ -15,23 +15,38 @@ async function call(fetch, url, { token, json, headers = {}, body, method = json
     ...(json ? { body: JSON.stringify(json) } : body ? { body } : {}),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.error) throw new Error(data.error?.message ?? `HTTP ${res.status}`);
+  if (!res.ok || data.error) throw Object.assign(new Error(data.error?.message ?? `HTTP ${res.status}`), { code: data.error?.code });
   return data;
 }
 
 const upload = (fetch, url, token, bytes) =>
   call(fetch, url, { token: `OAuth ${token}`, body: bytes, headers: { offset: "0", file_size: String(bytes.length), "content-type": "application/octet-stream" } });
 
+// Publishes a container once Instagram has processed it. Code 9007 ("Media ID is not available") means not ready yet, and
+// comes even after status FINISHED (2026-12-24), so it waits like a container in progress.
+async function publishWhenReady(id, { fetch, token, igId, sleep }) {
+  let notReady = null;
+  for (let i = 0; i < IG_WAIT_TRIES; i++) {
+    const { status_code: s } = await call(fetch, `${GRAPH}/${id}?fields=status_code`, { token });
+    if (s === "PUBLISHED") return { id }; // an earlier try went through although it answered 9007
+    if (s === "ERROR" || s === "EXPIRED") throw new Error(`Instagram processing ${s}`);
+    if (s === "FINISHED") {
+      try {
+        return { id: (await call(fetch, `${GRAPH}/${igId}/media_publish`, { token, json: { creation_id: id } })).id };
+      } catch (e) {
+        if (e.code !== 9007) throw e;
+        notReady = e;
+      }
+    }
+    await sleep(IG_WAIT_MS);
+  }
+  throw notReady ?? new Error("Instagram still processing after 5 minutes");
+}
+
 async function instagram(bytes, caption, { fetch, token, igId, sleep }) {
   const container = await call(fetch, `${GRAPH}/${igId}/media`, { token, json: { media_type: "REELS", upload_type: "resumable", caption } });
   await upload(fetch, container.uri ?? `${RUPLOAD}/ig-api-upload/v27.0/${container.id}`, token, bytes);
-  for (let i = 0; i < IG_WAIT_TRIES; i++) {
-    const { status_code: s } = await call(fetch, `${GRAPH}/${container.id}?fields=status_code`, { token });
-    if (s === "FINISHED") return { id: (await call(fetch, `${GRAPH}/${igId}/media_publish`, { token, json: { creation_id: container.id } })).id };
-    if (s === "ERROR" || s === "EXPIRED") throw new Error(`Instagram processing ${s}`);
-    await sleep(IG_WAIT_MS);
-  }
-  throw new Error("Instagram still processing after 5 minutes");
+  return publishWhenReady(container.id, { fetch, token, igId, sleep });
 }
 
 async function facebook(bytes, caption, { fetch, token, pageId }) {
@@ -60,13 +75,7 @@ async function instagramCarousel(urls, caption, alts, { fetch, token, igId, slee
   // Meta may reject alt_text, and not always by name ("Invalid parameter"): on any child failure redo every child once without it.
   const kids = await children(true).catch(() => children(false));
   const parent = await call(fetch, `${GRAPH}/${igId}/media`, { token, json: { media_type: "CAROUSEL", children: kids.map((k) => k.id).join(","), caption } });
-  for (let i = 0; i < IG_WAIT_TRIES; i++) {
-    const { status_code: s } = await call(fetch, `${GRAPH}/${parent.id}?fields=status_code`, { token });
-    if (s === "FINISHED") return { id: (await call(fetch, `${GRAPH}/${igId}/media_publish`, { token, json: { creation_id: parent.id } })).id };
-    if (s === "ERROR" || s === "EXPIRED") throw new Error(`Instagram processing ${s}`);
-    await sleep(IG_WAIT_MS);
-  }
-  throw new Error("Instagram still processing after 5 minutes");
+  return publishWhenReady(parent.id, { fetch, token, igId, sleep });
 }
 
 async function facebookCarousel(urls, caption, { fetch, token, pageId }) {

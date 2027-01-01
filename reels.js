@@ -137,12 +137,13 @@ export function createReelsHandler({ api, ownerId, publish, download, report = a
   }
 
   // A carousel press. data: "cpub#<id>" (first press: claims the draft), "cpub#<id>:<platform>" or "cpub#<id>:all" (a
-  // retry after a failure: the draft is already "published", so it is read, not claimed), "cskip#<id>".
+  // retry after a failure: the draft is already "published", so it is read, not claimed), "cpub#<id>:deals" (a retry of the
+  // deals chat post alone), "cskip#<id>".
   // The claim (status=eq.waiting) makes a double press, or a press after skip, publish once or not at all.
   async function onCarousel(action, ref, messageId, answer) {
     if (!carousels || !publishCarousel) return answer("לא זמין");
     const [id, retry = null] = ref.split(":");
-    if (!/^\d+$/.test(id) || (retry && retry !== "all" && !Object.hasOwn(PLATFORMS, retry))) return answer("");
+    if (!/^\d+$/.test(id) || (retry && !["all", "deals"].includes(retry) && !Object.hasOwn(PLATFORMS, retry))) return answer("");
     if (working.has(messageId)) return answer("כבר מפרסם, רגע...");
     working.add(messageId);
     // AURA's display row of this carousel closes like a reel's; a failure only logs.
@@ -165,12 +166,20 @@ export function createReelsHandler({ api, ownerId, publish, download, report = a
       }
       if (!draft) return answer(retry ? "לא מצאתי את הקרוסלה" : "כבר טופל");
       if (!retry) await closeRow("approved");
-      const only = retry === "all" ? null : retry;
-      await publishing({ messageId, only, go: async () => publishCarousel(draft.image_urls, draft.caption, draft.alts, { only }), retryOf: (p) => `cpub#${id}:${p ?? "all"}`, rep: carouselReport, answer });
-      // The deals chat gets it once, on the first press; a retry is for Instagram/Facebook only.
-      if (postCarousel && !retry) {
-        const line = await postCarousel(draft).then((done) => done && "✅ ערוץ הדילים: פורסם", (e) => `❌ ערוץ הדילים: נכשל (${e.message})`);
-        if (line) await api.sendMessage(owner, line);
+      if (retry === "deals") {
+        if (!postCarousel) return answer("לא זמין");
+        await answer("מפרסם...");
+      } else {
+        const only = retry === "all" ? null : retry;
+        await publishing({ messageId, only, go: async () => publishCarousel(draft.image_urls, draft.caption, draft.alts, { only }), retryOf: (p) => `cpub#${id}:${p ?? "all"}`, rep: carouselReport, answer });
+      }
+      // The deals chat gets it once: on the first press, or on its own retry button if that failed.
+      if (postCarousel && (!retry || retry === "deals")) {
+        let error = null;
+        const done = await postCarousel(draft).catch((e) => ((error = e), false));
+        if (error) await api.sendMessage(owner, `❌ ערוץ הדילים: נכשל (${error.message})`, buttons([[{ text: "🔁 לנסות שוב בערוץ הדילים", callback_data: `cpub#${id}:deals` }]]));
+        else if (done) await api.sendMessage(owner, "✅ ערוץ הדילים: פורסם");
+        if (retry) await api.editMessageReplyMarkup(owner, messageId, closed(error ? "❌ נכשל שוב" : "✅ פורסם"));
       }
     } finally {
       working.delete(messageId);
