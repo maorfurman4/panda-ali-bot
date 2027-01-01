@@ -358,6 +358,21 @@ test("carousel: the deals chat post failing is reported and does not stop the In
   assert.equal(of("editMessageReplyMarkup").at(-1).args[2].reply_markup.inline_keyboard[0][0].text, "✅ פורסם");
 });
 
+test("carousel: a failed deals chat post leaves a retry button that posts there only", async () => {
+  const { api, of } = fakeApi();
+  const d = fakeDrafts();
+  let n = 0, posts = 0;
+  const run = withCarousel(api, d.carousels, async () => (n++, okBoth()), { postCarousel: async () => { if (!posts++) throw new Error("chat not found"); return true; } });
+  await run(cpress("cpub#7"));
+  const retry = of("sendMessage").at(-1).args[2].reply_markup.inline_keyboard[0][0].callback_data;
+  assert.equal(retry, "cpub#7:deals");
+  await run(cpress(retry));
+  assert.equal(n, 1, "Instagram and Facebook are not published again");
+  assert.equal(posts, 2);
+  assert.match(of("sendMessage").at(-1).args[1], /✅ ערוץ הדילים: פורסם/);
+  assert.equal(of("editMessageReplyMarkup").at(-1).args[2].reply_markup.inline_keyboard[0][0].text, "✅ פורסם");
+});
+
 test("carousel: a draft with nothing to post to the deals chat (postCarousel -> false) sends no deals line", async () => {
   const { api, of } = fakeApi();
   await withCarousel(api, fakeDrafts().carousels, okBoth, { postCarousel: async () => false })(cpress("cpub#7"));

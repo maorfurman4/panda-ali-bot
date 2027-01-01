@@ -73,7 +73,7 @@ test("meta: missing secrets fail plainly, with nothing sent", async () => {
 });
 
 // Carousel: a recording fake that answers child/parent creation, status, publish, and Facebook photos/feed.
-function fakeCarousel({ altError = false } = {}) {
+function fakeCarousel({ altError = false, notReady = 0, parentStatus = [] } = {}) {
   const calls = [];
   let n = 0;
   const fetch = async (url, init = {}) => {
@@ -85,7 +85,8 @@ function fakeCarousel({ altError = false } = {}) {
       if (altError && body.alt_text) return reply(400, { error: { message: typeof altError === "string" ? altError : `Invalid ALT_TEXT ${TOKEN}` } });
       return reply(200, { id: body.media_type === "CAROUSEL" ? "PARENT" : `K${++n}` });
     }
-    if (u.pathname.endsWith("/PARENT")) return reply(200, { status_code: "FINISHED" });
+    if (u.pathname.endsWith("/PARENT")) return reply(200, { status_code: parentStatus.shift() ?? "FINISHED" });
+    if (u.pathname.endsWith("/IG/media_publish") && notReady-- > 0) return reply(400, { error: { message: "Media ID is not available", code: 9007 } });
     if (u.pathname.endsWith("/IG/media_publish")) return reply(200, { id: "M1" });
     if (u.pathname.endsWith("/PAGE/photos")) return reply(200, { id: `P${++n}` });
     if (u.pathname.endsWith("/PAGE/feed")) return reply(200, { id: "F1" });
@@ -143,4 +144,27 @@ test("meta: a child failure that doesn't name alt_text also retries once without
   const kids = calls.filter((c) => c.path.endsWith("/IG/media") && c.body.is_carousel_item);
   assert.equal(kids.length, 10);
   assert.ok(kids.slice(5).every((c) => !("alt_text" in c.body)));
+});
+
+// Owner's press, 2026-12-24: Meta said FINISHED, then refused the publish with "Media ID is not available" (code 9007).
+const publishes = (calls) => calls.filter((c) => c.path.endsWith("/IG/media_publish")).length;
+test("meta: a container Meta calls not ready yet (9007) is published again, without new containers", async () => {
+  const { fetch, calls } = fakeCarousel({ notReady: 2 });
+  const out = await publishCarousel(URLS, "cap", ALTS, { ...opts(fetch), only: "instagram" });
+  assert.deepEqual(out, { instagram: { ok: true, id: "M1" } });
+  assert.equal(publishes(calls), 3);
+  assert.equal(calls.filter((c) => c.path.endsWith("/IG/media")).length, 6);
+});
+
+test("meta: a 9007 answer on a container that did get published is a success, not a second publish", async () => {
+  const { fetch, calls } = fakeCarousel({ notReady: 1, parentStatus: ["FINISHED", "PUBLISHED"] });
+  const out = await publishCarousel(URLS, "cap", ALTS, { ...opts(fetch), only: "instagram" });
+  assert.equal(out.instagram.ok, true);
+  assert.equal(publishes(calls), 1);
+});
+
+test("meta: a container that never gets ready fails with Meta's own message", async () => {
+  const { fetch } = fakeCarousel({ notReady: 999 });
+  const out = await publishCarousel(URLS, "cap", ALTS, { ...opts(fetch), only: "instagram" });
+  assert.deepEqual(out, { instagram: { ok: false, error: "Media ID is not available" } });
 });
